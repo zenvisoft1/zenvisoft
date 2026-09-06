@@ -1,7 +1,8 @@
 import React from 'react';
 import { Container } from '@/components/layout/Container';
 import { Badge } from '@/components/ui/Badge';
-import { Facebook, Linkedin, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
+import { FacebookIcon, LinkedinIcon } from '@/components/ui/SocialIcons';
 
 const TEAM_MEMBERS_LIST = [
   {
@@ -74,13 +75,13 @@ export function TeamSection() {
                     href="#"
                     className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center hover:bg-purple-600 transition-colors"
                   >
-                    <Facebook className="w-4 h-4" />
+                    <FacebookIcon className="w-4 h-4" />
                   </a>
                   <a
                     href="#"
                     className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center hover:bg-purple-600 transition-colors font-bold text-xs"
                   >
-                    <Linkedin className="w-4 h-4" />
+                    <LinkedinIcon className="w-4 h-4" />
                   </a>
                   <a
                     href="#"
