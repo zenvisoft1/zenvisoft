@@ -8,7 +8,7 @@ export default function PublicLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-zinc-900 font-sans selection:bg-purple-500 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-white text-zinc-900 font-sans selection:bg-[#01163B] selection:text-white">
       <Navbar />
       <main className="flex-1 pt-24">{children}</main>
       <Footer />

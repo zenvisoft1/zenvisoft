@@ -1,9 +1,8 @@
 import React from 'react';
-import Link from 'next/link';
 import { Container } from '@/components/layout/Container';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Button } from '@/components/ui/Button';
-import { MapPin, Briefcase, Clock, ArrowUpRight } from 'lucide-react';
+import { MapPin, Clock, ArrowUpRight } from 'lucide-react';
 import { CareerPosition } from '@/types/landing.types';
 
 const CAREERS: CareerPosition[] = [
@@ -38,22 +37,6 @@ const CAREERS: CareerPosition[] = [
     location: 'Remote (Worldwide)',
     type: 'Full-time',
     tags: ['React Native', 'iOS', 'Android', 'Redux']
-  },
-  {
-    id: '5',
-    title: 'AI & Data Solutions Specialist',
-    department: 'AI Lab',
-    location: 'Remote (Worldwide)',
-    type: 'Full-time',
-    tags: ['Python', 'OpenAI', 'LangChain', 'VectorDB']
-  },
-  {
-    id: '6',
-    title: 'QA Automation Lead',
-    department: 'Quality Assurance',
-    location: 'Remote (Worldwide)',
-    type: 'Full-time',
-    tags: ['Playwright', 'Cypress', 'Jest', 'CI/CD']
   }
 ];
 
@@ -63,22 +46,22 @@ export function CareersSection() {
       <Container>
         <SectionHeader
           badge="Careers"
-          title="Join our growing"
-          gradientText="global team."
-          subtitle="Work on high-impact projects alongside world-class engineers. We offer remote work flexibility, competitive compensation, and continuous learning."
+          title="Build products used by"
+          gradientText="thousands."
+          subtitle="Remote-first, async culture, learning budget, and real ownership from day one."
         />
 
-        {/* Position Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-16">
+        {/* Position Cards Grid (4 roles) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-16">
           {CAREERS.map((position) => (
             <div
               key={position.id}
-              className="bg-white border border-zinc-200/80 rounded-3xl p-6 shadow-sm hover:shadow-lg hover:border-purple-500/40 transition-all duration-300 flex flex-col justify-between group"
+              className="bg-white border border-zinc-200/80 rounded-3xl p-6 shadow-sm hover:shadow-lg hover:border-[#01163B]/40 transition-all duration-300 flex flex-col justify-between group"
             >
               <div>
                 {/* Department & Type */}
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs font-bold text-purple-600 bg-purple-50 px-3 py-1 rounded-full border border-purple-200/50">
+                  <span className="text-xs font-bold text-[#01163B] bg-[#01163B]/10 px-3 py-1 rounded-full border border-[#01163B]/20">
                     {position.department}
                   </span>
                   <div className="flex items-center gap-1 text-xs text-zinc-500">
@@ -88,13 +71,13 @@ export function CareersSection() {
                 </div>
 
                 {/* Role Title */}
-                <h3 className="text-lg font-bold text-zinc-900 group-hover:text-purple-600 transition-colors mb-2">
+                <h3 className="text-lg font-bold text-zinc-900 group-hover:text-[#01163B] transition-colors mb-2">
                   {position.title}
                 </h3>
 
                 {/* Location */}
                 <div className="flex items-center gap-1.5 text-xs text-zinc-500 mb-6">
-                  <MapPin className="w-3.5 h-3.5 text-purple-500" />
+                  <MapPin className="w-3.5 h-3.5 text-[#01163B]" />
                   <span>{position.location}</span>
                 </div>
               </div>
@@ -112,12 +95,10 @@ export function CareersSection() {
                   ))}
                 </div>
 
-                <Link href="/careers">
-                  <Button fullWidth variant="outline" size="sm">
-                    <span>Apply for role</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 ml-1" />
-                  </Button>
-                </Link>
+                <Button href="/careers" fullWidth variant="outline" size="sm">
+                  <span>Apply for role</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 ml-1" />
+                </Button>
               </div>
             </div>
           ))}

@@ -11,7 +11,7 @@ import { ContactSection } from '@/components/landing/ContactSection';
 import { CTASection } from '@/components/landing/CTASection';
 
 export const metadata = {
-  title: 'we/dev - Software Engineering & Digital Product Agency',
+  title: 'Zenvisoft - Software Engineering & Digital Product Agency',
   description: 'We build high-performing web platforms, mobile apps, AI solutions, and cloud architectures for ambitious startups and market leaders.',
 };
 

@@ -32,7 +32,7 @@ export function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-white/90 backdrop-blur-md border-b border-zinc-200/80 py-3 shadow-xs'
+          ? 'bg-white/95 backdrop-blur-md border-b border-zinc-200/80 py-3 shadow-xs'
           : 'bg-transparent py-5'
       }`}
     >
@@ -40,8 +40,8 @@ export function Navbar() {
         <nav className="flex items-center justify-between">
           {/* Brand Logo */}
           <Link href="/" className="group flex flex-col items-start gap-0 select-none">
-            <div className="text-2xl font-black tracking-tighter text-zinc-900 flex items-center">
-              we<span className="text-purple-600 group-hover:rotate-12 transition-transform duration-300">/</span>dev
+            <div className="text-2xl font-black tracking-tight text-[#01163B] flex items-center">
+              Zenvi<span className="text-blue-600 group-hover:translate-x-0.5 transition-transform duration-300">soft</span>
             </div>
             <span className="text-[9px] font-bold tracking-[0.25em] text-zinc-400 uppercase -mt-1">
               SOFTWARE COMPANY
@@ -58,8 +58,8 @@ export function Navbar() {
                   href={link.href}
                   className={`text-sm font-medium transition-colors duration-200 ${
                     isActive
-                      ? 'text-purple-600 font-semibold'
-                      : 'text-zinc-600 hover:text-purple-600'
+                      ? 'text-[#01163B] font-bold'
+                      : 'text-zinc-600 hover:text-[#01163B]'
                   }`}
                 >
                   {link.name}
@@ -70,19 +70,17 @@ export function Navbar() {
 
           {/* CTA Button */}
           <div className="hidden md:flex items-center gap-3">
-            <Link href="/contact">
-              <Button size="md" variant="gradient" className="rounded-full shadow-purple-500/25">
-                <span>Start a project</span>
-                <ArrowUpRight className="w-4 h-4 ml-0.5" />
-              </Button>
-            </Link>
+            <Button href="/contact" size="md" variant="gradient" className="rounded-full shadow-[#01163B]/25">
+              <span>Start a project</span>
+              <ArrowUpRight className="w-4 h-4 ml-0.5" />
+            </Button>
           </div>
 
           {/* Mobile Menu Toggle Button */}
           <div className="flex md:hidden items-center">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 text-zinc-700 dark:text-zinc-300 hover:text-purple-600 focus:outline-none"
+              className="p-2 text-zinc-700 hover:text-[#01163B] focus:outline-none cursor-pointer"
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -93,7 +91,7 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white px-6 py-6 transition-all duration-300">
+        <div className="md:hidden bg-white px-6 py-6 transition-all duration-300 border-b border-zinc-200">
           <div className="flex flex-col gap-4">
             {NAV_LINKS.map((link) => (
               <Link
@@ -102,19 +100,17 @@ export function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`text-base font-medium py-2 border-b border-zinc-100 ${
                   pathname === link.href
-                    ? 'text-purple-600 font-bold'
-                    : 'text-zinc-700'
+                    ? 'text-[#01163B] font-bold'
+                    : 'text-zinc-700 hover:text-[#01163B]'
                 }`}
               >
                 {link.name}
               </Link>
             ))}
             <div className="pt-2">
-              <Link href="/contact" onClick={() => setMobileMenuOpen(false)}>
-                <Button fullWidth variant="gradient" size="md">
-                  Start a project
-                </Button>
-              </Link>
+              <Button href="/contact" onClick={() => setMobileMenuOpen(false)} fullWidth variant="gradient" size="md">
+                Start a project
+              </Button>
             </div>
           </div>
         </div>

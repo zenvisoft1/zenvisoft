@@ -6,30 +6,30 @@ import { Star, ChevronLeft, ChevronRight } from 'lucide-react';
 const TESTIMONIALS_LIST = [
   {
     id: '1',
-    quote: 'Aria Montgomery provided outstanding software development services, delivering innovative solutions tailored to our needs.',
+    quote: 'They shipped our MVP in 6 weeks and our checkout conversion rose [VERIFY: 28%].',
     author: 'Lena Carter',
-    role: 'Creative Director',
+    role: 'Creative Director, [VERIFY: FinScale]',
     avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
   },
   {
     id: '2',
-    quote: "Elliot Harper's team impressed us with their professionalism and timely project delivery.",
+    quote: "Clear communication, weekly demos, zero surprises. Best engineering partner we've had.",
     author: 'Jordan Blake',
-    role: 'Product Manager',
+    role: 'Product Manager, [VERIFY: CloudOps]',
     avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
   },
   {
     id: '3',
-    quote: "Nina Patel's agency offered exceptional support and creative software designs that boosted our business.",
+    quote: 'Our platform handled [VERIFY: 5x] traffic on launch day without a single outage.',
     author: 'Sofia Kim',
-    role: 'UX Designer',
+    role: 'VP of Engineering, [VERIFY: MetricFlow]',
     avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80',
   },
   {
     id: '4',
-    quote: 'Marcus Lee led a skilled team that consistently exceeded our expectations with quality software solutions.',
+    quote: 'They challenged our assumptions and simplified the product. Our churn dropped noticeably.',
     author: 'Ethan Brooks',
-    role: 'Business Consultant',
+    role: 'Founder & CEO, [VERIFY: DataPulse]',
     avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
   },
 ];
@@ -40,7 +40,7 @@ export function TestimonialsSection() {
       <Container>
         {/* Section Header */}
         <div className="flex flex-col items-center text-center max-w-3xl mx-auto gap-4 mb-16">
-          <Badge variant="outline" className="w-fit border-purple-500 text-purple-600">
+          <Badge variant="outline" className="w-fit border-[#01163B] text-[#01163B]">
             Testimonials
           </Badge>
 
@@ -49,7 +49,7 @@ export function TestimonialsSection() {
           </h2>
 
           <p className="text-base text-zinc-600 font-normal leading-relaxed">
-            Hear from the founders and product managers we've worked with to bring their visions to life.
+            Hear from the founders and engineering leaders whose products we build and scale.
           </p>
         </div>
 
@@ -74,7 +74,7 @@ export function TestimonialsSection() {
                 </div>
 
                 {/* Quote Text */}
-                <p className="text-xs text-zinc-600 leading-relaxed">
+                <p className="text-xs text-zinc-600 leading-relaxed font-medium">
                   {item.quote}
                 </p>
               </div>
@@ -88,7 +88,7 @@ export function TestimonialsSection() {
                 />
                 <div className="flex flex-col">
                   <span className="text-xs font-bold text-zinc-900">{item.author}</span>
-                  <span className="text-[11px] text-zinc-400 font-medium">{item.role}</span>
+                  <span className="text-[11px] text-zinc-500 font-medium">{item.role}</span>
                 </div>
               </div>
             </div>
@@ -97,10 +97,10 @@ export function TestimonialsSection() {
 
         {/* Slider Circular Navigation Buttons */}
         <div className="flex items-center justify-center gap-3 mt-10">
-          <button className="w-10 h-10 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:bg-white transition-colors cursor-pointer">
+          <button className="w-10 h-10 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:bg-[#01163B] hover:text-white hover:border-[#01163B] transition-colors cursor-pointer" aria-label="Previous">
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <button className="w-10 h-10 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:bg-white transition-colors cursor-pointer">
+          <button className="w-10 h-10 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:bg-[#01163B] hover:text-white hover:border-[#01163B] transition-colors cursor-pointer" aria-label="Next">
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>

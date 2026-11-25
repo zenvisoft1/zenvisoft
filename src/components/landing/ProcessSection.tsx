@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import { Container } from '@/components/layout/Container';
 import { Badge } from '@/components/ui/Badge';
 import { Box, Edit3, Code, Crown, Share2 } from 'lucide-react';
@@ -8,36 +7,36 @@ const PROCESS_STEPS = [
   {
     step: 'Step 1',
     isActive: true,
-    title: 'Discovery',
-    description: 'We dive deep into your goals, target audience, and project requirements.',
+    title: 'Discovery (Week 1)',
+    description: 'Requirement workshops, technical scoping, and a fixed roadmap.',
     icon: Box,
   },
   {
     step: 'Step 2',
     isActive: false,
-    title: 'Design',
-    description: 'Creating high-fidelity prototypes and intuitive user journeys.',
+    title: 'Design (Weeks 2-3)',
+    description: 'Wireframes, clickable prototypes, and a design system you approve before we code.',
     icon: Edit3,
   },
   {
     step: 'Step 3',
     isActive: false,
-    title: 'Development',
-    description: 'Turning designs into clean, maintainable, and scalable code.',
+    title: 'Development (Weeks 3-8)',
+    description: 'Weekly demos and code reviews, so you always see real progress.',
     icon: Code,
   },
   {
     step: 'Step 4',
     isActive: false,
     title: 'Quality Assurance',
-    description: 'Rigorous testing to ensure a bug-free and polished launch.',
+    description: 'Automated tests, performance audits, and security checks before every release.',
     icon: Crown,
   },
   {
     step: 'Step 5',
     isActive: false,
     title: 'Deployment',
-    description: 'Setting your project live and providing post-launch support.',
+    description: 'Zero-downtime launch, monitoring setup, and 30 days of post-launch support.',
     icon: Share2,
   },
 ];
@@ -48,16 +47,16 @@ export function ProcessSection() {
       <Container>
         {/* Section Header */}
         <div className="flex flex-col items-center text-center max-w-3xl mx-auto gap-4 mb-16">
-          <Badge variant="outline" className="w-fit border-purple-500 text-purple-600">
+          <Badge variant="outline" className="w-fit border-[#01163B] text-[#01163B]">
             Working process
           </Badge>
 
           <h2 className="text-4xl sm:text-5xl font-extrabold text-zinc-900 tracking-tight leading-tight">
-            From initial concept to successful launch.
+            A transparent process, from kickoff to launch.
           </h2>
 
           <p className="text-base text-zinc-600 font-normal leading-relaxed">
-            Our structured approach ensures your project stays on track, on budget, and beyond expectations.
+            Structured delivery with clear milestones, weekly demos, and predictable releases every step of the way.
           </p>
         </div>
 
@@ -70,13 +69,13 @@ export function ProcessSection() {
                 key={idx}
                 className={`rounded-3xl flex flex-col justify-between overflow-hidden border transition-all duration-300 ${
                   stepItem.isActive
-                    ? 'bg-white border-purple-400 shadow-xl ring-2 ring-purple-500/20'
+                    ? 'bg-white border-[#01163B] shadow-xl ring-2 ring-[#01163B]/20'
                     : 'bg-white border-zinc-200/80 shadow-xs hover:border-zinc-300'
                 }`}
               >
                 {/* Active Step Top Banner */}
                 {stepItem.isActive && (
-                  <div className="bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 text-white font-semibold text-xs py-2 text-center">
+                  <div className="bg-gradient-to-r from-[#01163B] via-[#092b6d] to-[#01163B] text-white font-semibold text-xs py-2 text-center">
                     {stepItem.step}
                   </div>
                 )}
@@ -84,7 +83,13 @@ export function ProcessSection() {
                 {/* Card Body */}
                 <div className="p-6 flex flex-col gap-6 flex-1 justify-between">
                   {/* Icon Circle */}
-                  <div className="w-12 h-12 rounded-2xl bg-zinc-100/80 border border-zinc-200/60 flex items-center justify-center text-zinc-800">
+                  <div
+                    className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+                      stepItem.isActive
+                        ? 'bg-[#01163B]/10 border border-[#01163B]/20 text-[#01163B]'
+                        : 'bg-zinc-100/80 border border-zinc-200/60 text-zinc-800'
+                    }`}
+                  >
                     <IconComponent className="w-5 h-5" />
                   </div>
 
@@ -99,16 +104,6 @@ export function ProcessSection() {
               </div>
             );
           })}
-        </div>
-
-        {/* Bottom CTA Button */}
-        <div className="flex justify-center mt-12">
-          <Link
-            href="/contact"
-            className="inline-flex items-center justify-center px-8 py-3 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 shadow-md shadow-purple-500/25 hover:opacity-95 transition-opacity"
-          >
-            Start a project
-          </Link>
         </div>
       </Container>
     </section>

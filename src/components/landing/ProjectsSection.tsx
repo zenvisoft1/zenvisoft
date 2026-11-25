@@ -7,45 +7,24 @@ import { ArrowRight } from 'lucide-react';
 const PROJECTS_PREVIEW = [
   {
     id: '1',
-    title: 'Ai powered mobile app design.',
-    description: 'Explore the AI-powered mobile app designs we\'ve created to deliver smart, intuitive digital experiences for our clients.',
+    title: 'AI-Powered Mobile App',
+    description: 'Problem: High drop-offs during onboarding. Solution: Built predictive autofill and native biometric flows. Result: Cut customer onboarding time by [VERIFY: 60%] for a fintech startup.',
     imageUrl: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=800&q=80',
-    tags: ['Ux - Ui Design', 'Mobile app', 'Ai'],
+    tags: ['Fintech', 'Mobile App', 'AI Engine'],
   },
   {
     id: '2',
-    title: 'Interactive web dashboard prototypes.',
-    description: 'Crafting dynamic, data-driven web dashboards that enhance user engagement and deliver actionable insights.',
+    title: 'Analytics Dashboard',
+    description: 'Problem: Siloed operational data caused reporting bottlenecks. Solution: Built unified sub-second pipeline and dashboard. Result: Gave operations teams real-time visibility, reducing reporting time by [VERIFY: 70%].',
     imageUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
-    tags: ['Dashboard Design', 'Web application'],
+    tags: ['Dashboard Design', 'Web Application', 'Real-Time Data'],
   },
   {
     id: '3',
-    title: 'Voice-controlled smart home interfaces.',
-    description: 'Designing seamless voice-enabled control panels for smarter, more accessible home automation experiences.',
+    title: 'Voice-Controlled Smart Home Interface',
+    description: 'Problem: High latency in multi-device network communication. Solution: Architected a local-first voice control hub. Result: Delivered a unified control panel used by [VERIFY: 10k+] devices.',
     imageUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
-    tags: ['Voice UI/UX', 'Smart home', 'Voice AI'],
-  },
-  {
-    id: '4',
-    title: 'Ai powered mobile app design.',
-    description: 'Explore the AI-powered mobile app designs we\'ve created to deliver smart, intuitive digital experiences for our clients.',
-    imageUrl: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=800&q=80',
-    tags: ['Ux - Ui Design', 'Mobile app', 'Ai'],
-  },
-  {
-    id: '5',
-    title: 'Interactive web dashboard prototypes.',
-    description: 'Crafting dynamic, data-driven web dashboards that enhance user engagement and deliver actionable insights.',
-    imageUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
-    tags: ['Dashboard Design', 'Web application'],
-  },
-  {
-    id: '6',
-    title: 'Voice-controlled smart home interfaces.',
-    description: 'Designing seamless voice-enabled control panels for smarter, more accessible home automation experiences.',
-    imageUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
-    tags: ['Voice UI/UX', 'Smart home', 'Voice AI'],
+    tags: ['IoT Systems', 'Voice UI/UX', 'Cloud Infrastructure'],
   },
 ];
 
@@ -56,16 +35,16 @@ export function ProjectsSection() {
         {/* Section Top Header */}
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6 mb-16">
           <div className="flex flex-col gap-4 max-w-2xl">
-            <Badge variant="outline" className="w-fit border-purple-500 text-purple-600">
+            <Badge variant="outline" className="w-fit border-[#01163B] text-[#01163B]">
               Projects Preview
             </Badge>
 
             <h2 className="text-4xl sm:text-5xl font-extrabold text-zinc-900 tracking-tight leading-tight">
-              Our work speaks louder than words.
+              Real products. Measurable results.
             </h2>
 
             <p className="text-base text-zinc-600 font-normal leading-relaxed">
-              Take a look at some of the digital experiences we've crafted for our partners.
+              Case studies of production software delivered with quantifiable business impact.
             </p>
           </div>
 
@@ -78,7 +57,7 @@ export function ProjectsSection() {
           </Link>
         </div>
 
-        {/* 3-Column Projects Grid */}
+        {/* 3-Column Projects Grid (3 unique non-duplicated projects) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {PROJECTS_PREVIEW.map((project, idx) => (
             <div
@@ -86,7 +65,7 @@ export function ProjectsSection() {
               className="bg-[#f8f8f9] border border-zinc-200/70 rounded-3xl p-4 flex flex-col justify-between gap-6 hover:shadow-lg transition-all duration-300 group"
             >
               {/* Image Thumbnail Header */}
-              <div className="w-full h-56 rounded-2xl overflow-hidden bg-purple-100">
+              <div className="w-full h-56 rounded-2xl overflow-hidden bg-[#01163B]/10">
                 <img
                   src={project.imageUrl}
                   alt={project.title}
@@ -108,7 +87,7 @@ export function ProjectsSection() {
                   {project.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="text-[10px] font-semibold px-3 py-1 rounded-full bg-purple-100/70 text-purple-700"
+                      className="text-[10px] font-semibold px-3 py-1 rounded-full bg-[#01163B]/10 text-[#01163B]"
                     >
                       {tag}
                     </span>
@@ -119,7 +98,7 @@ export function ProjectsSection() {
               {/* Full Width Bottom Button */}
               <Link
                 href="/projects"
-                className="w-full py-2.5 rounded-full border border-zinc-200/80 bg-white hover:bg-purple-50 hover:border-purple-300 hover:text-purple-600 text-xs font-semibold text-zinc-800 text-center transition-all shadow-2xs"
+                className="w-full py-2.5 rounded-full border border-zinc-200/80 bg-white hover:bg-[#01163B] hover:border-[#01163B] hover:text-white text-xs font-semibold text-zinc-800 text-center transition-all shadow-2xs cursor-pointer"
               >
                 See details
               </Link>

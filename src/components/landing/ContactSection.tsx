@@ -4,11 +4,10 @@ import React, { useState } from 'react';
 import { Container } from '@/components/layout/Container';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Button } from '@/components/ui/Button';
-import { Mail, Phone, MapPin, Clock, Send, CheckCircle } from 'lucide-react';
-import { ContactFormData } from '@/types/landing.types';
+import { Mail, Phone, Clock, Send, CheckCircle, ShieldCheck } from 'lucide-react';
 
 export function ContactSection() {
-  const [formData, setFormData] = useState<ContactFormData>({
+  const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     phone: '',
@@ -21,7 +20,7 @@ export function ContactSection() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    // Simulate API request submission
+    // Simulate API request delay
     setTimeout(() => {
       setIsSubmitting(false);
       setIsSubmitted(true);
@@ -36,47 +35,47 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="py-24 relative overflow-hidden">
+    <section id="contact" className="py-24 bg-zinc-50 relative">
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Column Info */}
-          <div className="lg:col-span-5 flex flex-col gap-8">
+          {/* Left Column Text Info */}
+          <div className="lg:col-span-5 flex flex-col gap-6">
             <SectionHeader
               align="left"
               badge="Get in touch"
-              title="Let's build something"
-              gradientText="great together."
-              subtitle="Have a new project concept or need dedicated engineering capacity? Fill out the form or reach out directly."
+              title="Tell us what you're"
+              gradientText="building."
+              subtitle="Share a few details and we'll reply within 24 hours with a scoped plan and estimate."
             />
 
             {/* Direct Contact Cards */}
             <div className="flex flex-col gap-4 mt-2">
               <div className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs">
-                <div className="w-12 h-12 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center border border-purple-200/60">
+                <div className="w-12 h-12 rounded-xl bg-[#01163B]/10 text-[#01163B] flex items-center justify-center border border-[#01163B]/20">
                   <Mail className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-xs text-zinc-400 font-medium">Email Us</span>
-                  <p className="text-sm font-bold text-zinc-900">hello@wedev.company</p>
+                  <span className="text-xs text-zinc-400 font-medium">Email us</span>
+                  <p className="text-sm font-bold text-zinc-900">hello@zenvisoft.com</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs">
-                <div className="w-12 h-12 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center border border-purple-200/60">
+                <div className="w-12 h-12 rounded-xl bg-[#01163B]/10 text-[#01163B] flex items-center justify-center border border-[#01163B]/20">
                   <Phone className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-xs text-zinc-400 font-medium">Call Us</span>
-                  <p className="text-sm font-bold text-zinc-900">+1 (800) 555-WEDEV</p>
+                  <span className="text-xs text-zinc-400 font-medium">Call us</span>
+                  <p className="text-sm font-bold text-zinc-900">+1 (800) 555-ZENVI</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs">
-                <div className="w-12 h-12 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center border border-purple-200/60">
+                <div className="w-12 h-12 rounded-xl bg-[#01163B]/10 text-[#01163B] flex items-center justify-center border border-[#01163B]/20">
                   <Clock className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-xs text-zinc-400 font-medium">Response Time</span>
+                  <span className="text-xs text-zinc-400 font-medium">Response time: within 24 hours</span>
                   <p className="text-sm font-bold text-zinc-900">Guaranteed within 24 hours</p>
                 </div>
               </div>
@@ -108,7 +107,7 @@ export function ContactSection() {
                   {/* Full Name */}
                   <div className="flex flex-col gap-2">
                     <label className="text-xs font-semibold text-zinc-700">
-                      Full Name <span className="text-purple-500">*</span>
+                      Full Name <span className="text-[#01163B]">*</span>
                     </label>
                     <input
                       type="text"
@@ -116,14 +115,14 @@ export function ContactSection() {
                       value={formData.fullName}
                       onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                       placeholder="John Doe"
-                      className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 text-sm text-zinc-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
+                      className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 text-sm text-zinc-900 focus:outline-none focus:border-[#01163B] focus:ring-2 focus:ring-[#01163B]/20"
                     />
                   </div>
 
                   {/* Email */}
                   <div className="flex flex-col gap-2">
                     <label className="text-xs font-semibold text-zinc-700">
-                      Email Address <span className="text-purple-500">*</span>
+                      Email Address <span className="text-[#01163B]">*</span>
                     </label>
                     <input
                       type="email"
@@ -131,7 +130,7 @@ export function ContactSection() {
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="john@company.com"
-                      className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 text-sm text-zinc-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
+                      className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 text-sm text-zinc-900 focus:outline-none focus:border-[#01163B] focus:ring-2 focus:ring-[#01163B]/20"
                     />
                   </div>
                 </div>
@@ -147,7 +146,7 @@ export function ContactSection() {
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       placeholder="+1 (555) 000-0000"
-                      className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 text-sm text-zinc-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
+                      className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 text-sm text-zinc-900 focus:outline-none focus:border-[#01163B] focus:ring-2 focus:ring-[#01163B]/20"
                     />
                   </div>
 
@@ -159,7 +158,7 @@ export function ContactSection() {
                     <select
                       value={formData.budget}
                       onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                      className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 text-sm text-zinc-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
+                      className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 text-sm text-zinc-900 focus:outline-none focus:border-[#01163B] focus:ring-2 focus:ring-[#01163B]/20"
                     >
                       <option value="$10k - $25k">$10k - $25k</option>
                       <option value="$25k - $50k">$25k - $50k</option>
@@ -172,7 +171,7 @@ export function ContactSection() {
                 {/* Project Details */}
                 <div className="flex flex-col gap-2">
                   <label className="text-xs font-semibold text-zinc-700">
-                    Project Details <span className="text-purple-500">*</span>
+                    Project Details <span className="text-[#01163B]">*</span>
                   </label>
                   <textarea
                     required
@@ -180,7 +179,7 @@ export function ContactSection() {
                     value={formData.details}
                     onChange={(e) => setFormData({ ...formData, details: e.target.value })}
                     placeholder="Tell us about your project goals, scope, timeline, and tech preferences..."
-                    className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 text-sm text-zinc-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 resize-none"
+                    className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 text-sm text-zinc-900 focus:outline-none focus:border-[#01163B] focus:ring-2 focus:ring-[#01163B]/20 resize-none"
                   />
                 </div>
 
@@ -190,11 +189,17 @@ export function ContactSection() {
                     <span>Sending message...</span>
                   ) : (
                     <>
-                      <span>Submit Inquiry</span>
+                      <span>Send project details</span>
                       <Send className="w-4 h-4 ml-1" />
                     </>
                   )}
                 </Button>
+
+                {/* Privacy & NDA Note */}
+                <div className="flex items-center justify-center gap-1.5 text-xs text-zinc-500 pt-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>No spam. NDA available on request.</span>
+                </div>
               </form>
             )}
           </div>
