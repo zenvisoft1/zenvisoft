@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Container } from './Container';
 import { Button } from '@/components/ui/Button';
-import { GithubIcon, LinkedinIcon, TwitterIcon } from '@/components/ui/SocialIcons';
+import { FacebookIcon, InstagramIcon, LinkedinIcon } from '@/components/ui/SocialIcons';
 
 export function Footer() {
   return (
@@ -30,28 +30,31 @@ export function Footer() {
 
             <div className="flex items-center gap-3">
               <a
-                href="https://linkedin.com"
+                href="https://web.facebook.com/zenvisoft"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="w-9 h-9 rounded-full bg-zinc-900 hover:bg-[#01163B] hover:text-blue-300 border border-zinc-800 flex items-center justify-center text-zinc-400 transition-colors"
+              >
+                <FacebookIcon className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.linkedin.com/company/zenvi-soft/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
                 className="w-9 h-9 rounded-full bg-zinc-900 hover:bg-[#01163B] hover:text-blue-300 border border-zinc-800 flex items-center justify-center text-zinc-400 transition-colors"
               >
                 <LinkedinIcon className="w-4 h-4" />
               </a>
               <a
-                href="https://twitter.com"
+                href="https://www.instagram.com/zenvisoft.io"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
                 className="w-9 h-9 rounded-full bg-zinc-900 hover:bg-[#01163B] hover:text-blue-300 border border-zinc-800 flex items-center justify-center text-zinc-400 transition-colors"
               >
-                <TwitterIcon className="w-4 h-4" />
-              </a>
-              <a
-                href="https://github.com"
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-full bg-zinc-900 hover:bg-[#01163B] hover:text-blue-300 border border-zinc-800 flex items-center justify-center text-zinc-400 transition-colors"
-              >
-                <GithubIcon className="w-4 h-4" />
+                <InstagramIcon className="w-4 h-4" />
               </a>
             </div>
           </div>

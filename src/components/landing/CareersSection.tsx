@@ -1,46 +1,13 @@
 import React from 'react';
+import { MapPin, Clock, ArrowUpRight } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Button } from '@/components/ui/Button';
-import { MapPin, Clock, ArrowUpRight } from 'lucide-react';
-import { CareerPosition } from '@/types/landing.types';
+import { getPublicCareers } from '@/lib/queries';
 
-const CAREERS: CareerPosition[] = [
-  {
-    id: '1',
-    title: 'Senior Full-Stack Engineer',
-    department: 'Engineering',
-    location: 'Remote (Worldwide)',
-    type: 'Full-time',
-    tags: ['Next.js', 'Node.js', 'TypeScript', 'PostgreSQL']
-  },
-  {
-    id: '2',
-    title: 'Lead UI/UX Product Designer',
-    department: 'Design',
-    location: 'Remote (US / Europe)',
-    type: 'Full-time',
-    tags: ['Figma', 'Design Systems', 'Prototyping', 'UX Research']
-  },
-  {
-    id: '3',
-    title: 'Senior Cloud & DevOps Architect',
-    department: 'Infrastructure',
-    location: 'Remote (Worldwide)',
-    type: 'Full-time',
-    tags: ['AWS', 'Kubernetes', 'Docker', 'CI/CD']
-  },
-  {
-    id: '4',
-    title: 'Mobile App Lead (React Native)',
-    department: 'Engineering',
-    location: 'Remote (Worldwide)',
-    type: 'Full-time',
-    tags: ['React Native', 'iOS', 'Android', 'Redux']
-  }
-];
+export async function CareersSection() {
+  const careers = (await getPublicCareers()).slice(0, 4);
 
-export function CareersSection() {
   return (
     <section className="py-24 relative overflow-hidden">
       <Container>
@@ -53,7 +20,7 @@ export function CareersSection() {
 
         {/* Position Cards Grid (4 roles) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-16">
-          {CAREERS.map((position) => (
+          {careers.map((position) => (
             <div
               key={position.id}
               className="bg-white border border-zinc-200/80 rounded-3xl p-6 shadow-sm hover:shadow-lg hover:border-[#01163B]/40 transition-all duration-300 flex flex-col justify-between group"
@@ -95,7 +62,7 @@ export function CareersSection() {
                   ))}
                 </div>
 
-                <Button href="/careers" fullWidth variant="outline" size="sm">
+                <Button href="/contact" fullWidth variant="outline" size="sm">
                   <span>Apply for role</span>
                   <ArrowUpRight className="w-3.5 h-3.5 ml-1" />
                 </Button>

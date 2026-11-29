@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
+import { Toaster } from 'sonner';
 import './globals.css';
 import ReduxProvider from '@/providers/ReduxProvider';
+import { SmoothScroll } from '@/providers/SmoothScroll';
 
 export const metadata: Metadata = {
   title: 'Zenvisoft - Software Engineering & Digital Solutions',
-  description: 'Zenvisoft builds modern digital products, high-performance web systems, and scalable cloud solutions for ambitious tech leaders.',
+  description:
+    'Zenvisoft builds modern digital products, high-performance web systems, and scalable cloud solutions for ambitious tech leaders.',
 };
 
 export default function RootLayout({
@@ -52,7 +55,12 @@ export default function RootLayout({
         />
       </head>
       <body suppressHydrationWarning>
-        <ReduxProvider>{children}</ReduxProvider>
+        <ReduxProvider>
+          <SmoothScroll>
+            {children}
+            <Toaster richColors position="top-right" />
+          </SmoothScroll>
+        </ReduxProvider>
       </body>
     </html>
   );
