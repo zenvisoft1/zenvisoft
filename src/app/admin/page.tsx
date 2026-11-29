@@ -31,7 +31,7 @@ export default async function AdminDashboardPage() {
       icon: Layers,
     },
     {
-      label: 'Projects',
+      label: 'Case Studies',
       value: stats.projectsCount,
       href: '/admin/projects',
       icon: FolderKanban,

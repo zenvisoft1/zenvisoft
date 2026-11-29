@@ -72,9 +72,11 @@ export interface ContactMessageDTO {
   id: string;
   name: string;
   email: string;
+  company?: string;
   service: string;
   phone?: string;
   budget?: string;
+  timeline?: string;
   message: string;
   isRead: boolean;
   createdAt: string;
@@ -364,9 +366,11 @@ export async function getAdminMessages(): Promise<ContactMessageDTO[]> {
     id: String(d._id),
     name: d.name,
     email: d.email,
+    company: d.company,
     service: d.service,
     phone: d.phone,
     budget: d.budget,
+    timeline: d.timeline,
     message: d.message,
     isRead: Boolean(d.isRead),
     createdAt: d.createdAt ? new Date(d.createdAt).toISOString() : new Date().toISOString(),

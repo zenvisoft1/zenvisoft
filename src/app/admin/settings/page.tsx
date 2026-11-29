@@ -8,6 +8,7 @@ import {
   DeleteItemButton,
   SeedDatabaseButton,
 } from '@/components/admin/AdminActionForms';
+import { CloudinaryImageInput } from '@/components/admin/CloudinaryImageInput';
 import { getAdminTestimonials } from '@/lib/queries';
 
 export const dynamic = 'force-dynamic';
@@ -68,35 +69,25 @@ export default async function AdminSettingsPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="t-avatar" className="text-xs font-semibold text-zinc-700">
-                Avatar URL *
-              </label>
-              <input
-                id="t-avatar"
-                name="avatarUrl"
-                type="url"
-                required
-                placeholder="https://..."
-                className="bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm"
-              />
-            </div>
+          <CloudinaryImageInput
+            id="t-avatar"
+            name="avatarUrl"
+            label="Client Avatar"
+          />
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="t-rating" className="text-xs font-semibold text-zinc-700">
-                Star Rating (1-5)
-              </label>
-              <input
-                id="t-rating"
-                name="rating"
-                type="number"
-                min={1}
-                max={5}
-                defaultValue={5}
-                className="bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm"
-              />
-            </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="t-rating" className="text-xs font-semibold text-zinc-700">
+              Star Rating (1-5)
+            </label>
+            <input
+              id="t-rating"
+              name="rating"
+              type="number"
+              min={1}
+              max={5}
+              defaultValue={5}
+              className="bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm"
+            />
           </div>
 
           <div className="flex flex-col gap-1.5">

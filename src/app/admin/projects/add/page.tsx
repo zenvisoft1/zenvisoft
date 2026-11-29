@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { saveProjectAction } from '@/app/actions/admin';
 import { AdminEntityForm } from '@/components/admin/AdminActionForms';
+import { CloudinaryImageInput } from '@/components/admin/CloudinaryImageInput';
 
 export default function AddProjectPage() {
   return (
@@ -13,21 +14,21 @@ export default function AddProjectPage() {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-[#01163B] mb-2"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Projects</span>
+          <span>Back to Case Studies</span>
         </Link>
-        <h1 className="text-2xl font-extrabold text-zinc-900">Add New Project</h1>
+        <h1 className="text-2xl font-extrabold text-zinc-900">Add Case Study</h1>
       </div>
 
       <div className="bg-white border border-zinc-200 rounded-2xl p-6">
         <AdminEntityForm
           action={saveProjectAction}
-          submitLabel="Create Project"
+          submitLabel="Create Case Study"
           redirectTo="/admin/projects"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="p-title" className="text-xs font-semibold text-zinc-700">
-                Project Title *
+                Case Study Title *
               </label>
               <input
                 id="p-title"
@@ -57,33 +58,23 @@ export default function AddProjectPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="p-image" className="text-xs font-semibold text-zinc-700">
-                Thumbnail Image URL *
-              </label>
-              <input
-                id="p-image"
-                name="imageUrl"
-                type="url"
-                required
-                placeholder="https://images.unsplash.com/..."
-                className="bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm"
-              />
-            </div>
+          <CloudinaryImageInput
+            id="p-image"
+            name="imageUrl"
+            label="Thumbnail Image"
+          />
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="p-live" className="text-xs font-semibold text-zinc-700">
-                Live / Case Study URL (Optional)
-              </label>
-              <input
-                id="p-live"
-                name="liveUrl"
-                type="text"
-                placeholder="https://..."
-                className="bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm"
-              />
-            </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="p-live" className="text-xs font-semibold text-zinc-700">
+              Live / Case Study URL (Optional)
+            </label>
+            <input
+              id="p-live"
+              name="liveUrl"
+              type="text"
+              placeholder="https://..."
+              className="bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm"
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

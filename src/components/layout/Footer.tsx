@@ -2,7 +2,12 @@ import React from 'react';
 import Link from 'next/link';
 import { Container } from './Container';
 import { Button } from '@/components/ui/Button';
-import { FacebookIcon, InstagramIcon, LinkedinIcon } from '@/components/ui/SocialIcons';
+import {
+  FacebookIcon,
+  InstagramIcon,
+  LinkedinIcon,
+  WhatsappIcon,
+} from '@/components/ui/SocialIcons';
 
 export function Footer() {
   return (
@@ -56,6 +61,15 @@ export function Footer() {
               >
                 <InstagramIcon className="w-4 h-4" />
               </a>
+              <a
+                href="https://wa.me/8801571320243"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp"
+                className="w-9 h-9 rounded-full bg-zinc-900 hover:bg-[#01163B] hover:text-blue-300 border border-zinc-800 flex items-center justify-center text-zinc-400 transition-colors"
+              >
+                <WhatsappIcon className="w-4 h-4" />
+              </a>
             </div>
           </div>
 
@@ -76,7 +90,7 @@ export function Footer() {
             <h4 className="text-xs font-bold uppercase tracking-wider text-white">Company</h4>
             <ul className="flex flex-col gap-2.5 text-sm">
               <li><Link href="/about" className="hover:text-blue-400 transition-colors">About Us</Link></li>
-              <li><Link href="/projects" className="hover:text-blue-400 transition-colors">Our Work</Link></li>
+              <li><Link href="/projects" className="hover:text-blue-400 transition-colors">Case Studies</Link></li>
               <li>
                 <Link href="/careers" className="hover:text-blue-400 transition-colors">
                   Careers <span className="text-[10px] bg-[#01163B] text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded-full ml-1 font-semibold">We're hiring</span>

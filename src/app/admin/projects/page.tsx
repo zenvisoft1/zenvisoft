@@ -18,10 +18,10 @@ export default async function AdminProjectsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-zinc-900">
-            Projects / Case Studies ({projects.length})
+            Case Studies ({projects.length})
           </h1>
           <p className="text-sm text-zinc-500 mt-1">
-            Manage case studies displayed on the landing page and projects directory.
+            Manage case studies displayed on the landing page and case studies directory.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -31,14 +31,14 @@ export default async function AdminProjectsPage() {
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#01163B] text-white text-xs font-semibold hover:bg-[#092b6d] transition-colors"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Project</span>
+            <span>Add Case Study</span>
           </Link>
         </div>
       </div>
 
       {projects.length === 0 ? (
         <div className="bg-white border border-zinc-200 rounded-2xl p-10 text-center text-sm text-zinc-500">
-          No projects in MongoDB yet. Click &ldquo;Seed Default Website Data&rdquo; or &ldquo;Add Project&rdquo;.
+          No case studies in MongoDB yet. Click &ldquo;Seed Default Website Data&rdquo; or &ldquo;Add Case Study&rdquo;.
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

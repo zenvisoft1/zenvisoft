@@ -1,42 +1,67 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
-import { cn } from '@/utils/cn';
-
-export interface NavItem {
-  label: string;
-  href: string;
-}
+import { ArrowUpRight, ChevronDown, Menu } from 'lucide-react';
+import {
+  MAIN_NAV_ITEMS,
+  SERVICE_MEGA_ITEMS,
+  type MainNavItem,
+} from '@/data/navigation';
+import { cn } from '@/lib/utils';
+import { MegaMenu } from './MegaMenu';
+import { MobileMenu } from './MobileMenu';
+import { isRouteActive, NavLink } from './NavLink';
 
 export interface NavbarProps {
-  navItems?: NavItem[];
+  navItems?: MainNavItem[];
   ctaLabel?: string;
   ctaHref?: string;
   className?: string;
 }
 
-export const DEFAULT_NAV_ITEMS: NavItem[] = [
-  { label: 'Home', href: '/' },
-  { label: 'Services', href: '/services' },
-  { label: 'Case Studies', href: '/projects' },
-  { label: 'Industries', href: '/industries' },
-  { label: 'About', href: '/about' },
-  { label: 'Careers', href: '/careers' },
-];
+const CLOSE_DELAY_MS = 150;
 
 export function Navbar({
-  navItems = DEFAULT_NAV_ITEMS,
-  ctaLabel = 'Book a free call',
+  navItems = MAIN_NAV_ITEMS,
+  ctaLabel = 'Book a Free Call',
   ctaHref = '/contact',
   className,
 }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const pathname = usePathname();
 
+  const pathname = usePathname();
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const servicesTriggerRef = useRef<HTMLButtonElement>(null);
+
+  const clearCloseTimer = useCallback(() => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const openMegaMenu = useCallback(() => {
+    clearCloseTimer();
+    setMegaMenuOpen(true);
+  }, [clearCloseTimer]);
+
+  const scheduleCloseMegaMenu = useCallback(() => {
+    clearCloseTimer();
+    closeTimerRef.current = setTimeout(() => {
+      setMegaMenuOpen(false);
+    }, CLOSE_DELAY_MS);
+  }, [clearCloseTimer]);
+
+  const closeMegaMenuImmediate = useCallback(() => {
+    clearCloseTimer();
+    setMegaMenuOpen(false);
+  }, [clearCloseTimer]);
+
+  // Sticky height & backdrop transition after scrolling 10px
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
@@ -47,158 +72,167 @@ export function Navbar({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Close menus on route change
   useEffect(() => {
+    closeMegaMenuImmediate();
     setMobileMenuOpen(false);
-  }, [pathname]);
+  }, [pathname, closeMegaMenuImmediate]);
 
+  // Cleanup timer on unmount
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    return () => clearCloseTimer();
+  }, [clearCloseTimer]);
+
+  // Close mega menu on Escape and restore focus to trigger
+  useEffect(() => {
+    if (!megaMenuOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setMobileMenuOpen(false);
+        event.preventDefault();
+        closeMegaMenuImmediate();
+        servicesTriggerRef.current?.focus();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [mobileMenuOpen]);
+  }, [megaMenuOpen, closeMegaMenuImmediate]);
 
-  const isLinkActive = (href: string) => {
-    if (href === '/') return pathname === '/';
-    return pathname === href || pathname.startsWith(`${href}/`);
+  const handleMegaBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      closeMegaMenuImmediate();
+    }
   };
 
   return (
-    <header
-      className={cn(
-        'sticky top-0 z-50 w-full transition-all duration-300',
-        isScrolled
-          ? 'bg-white/85 backdrop-blur-md shadow-sm border-b border-zinc-200/70'
-          : 'bg-white/95 border-b border-transparent',
-        className
-      )}
-    >
-      <div className="max-w-7xl mx-auto px-6 h-16 lg:h-20 flex items-center justify-between gap-4">
-        {/* Brand Logo */}
-        <Link
-          href="/"
-          aria-label="Zenvisoft Home"
-          className="group flex flex-col items-start gap-0 select-none shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
-        >
-          <div className="text-2xl font-black tracking-tight text-[#01163B] flex items-center">
-            Zenvi
-            <span className="text-blue-600 group-hover:translate-x-0.5 transition-transform duration-300">
-              soft
-            </span>
-          </div>
-          <span className="text-[9px] font-bold tracking-[0.25em] text-zinc-400 uppercase -mt-1">
-            SOFTWARE COMPANY
-          </span>
-        </Link>
-
-        {/* Desktop Pill-Shaped Center Navigation */}
-        <nav
-          aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-1 bg-white/90 border border-zinc-200/80 p-1.5 rounded-full backdrop-blur-md shadow-2xs"
-        >
-          {navItems.map((item) => {
-            const active = isLinkActive(item.href);
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'text-[15px] font-medium px-4 py-2 rounded-full transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-1',
-                  active
-                    ? 'bg-gray-100 text-[#01163B] font-semibold'
-                    : 'text-zinc-600 hover:bg-gray-100 hover:text-[#01163B]'
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Desktop Right CTA Button */}
-        <div className="hidden lg:flex items-center shrink-0">
-          <Link
-            href={ctaHref}
-            className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full bg-gradient-to-r from-[#01163B] via-[#092b6d] to-[#01163B] text-white text-[15px] font-medium shadow-md shadow-[#01163B]/20 hover:shadow-lg hover:shadow-[#01163B]/30 hover:translate-y-[-2px] active:translate-y-0 transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
-          >
-            <span>{ctaLabel}</span>
-            <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-          </Link>
-        </div>
-
-        {/* Mobile Hamburger Button */}
-        <div className="flex lg:hidden items-center">
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="inline-flex items-center justify-center w-10 h-10 rounded-full text-zinc-700 hover:bg-gray-100 hover:text-[#01163B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-nav-panel"
-          >
-            {mobileMenuOpen ? (
-              <X className="w-6 h-6" aria-hidden="true" />
-            ) : (
-              <Menu className="w-6 h-6" aria-hidden="true" />
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Full-Width Slide-Down Panel */}
-      <div
-        id="mobile-nav-panel"
-        aria-hidden={!mobileMenuOpen}
+    <>
+      <header
         className={cn(
-          'lg:hidden overflow-hidden transition-all duration-300 ease-in-out bg-white/95 backdrop-blur-md border-b border-zinc-200/80 shadow-md',
-          mobileMenuOpen ? 'max-h-[480px] opacity-100' : 'max-h-0 opacity-0 border-b-0 shadow-none pointer-events-none'
+          'sticky top-0 z-50 w-full transition-all duration-200',
+          isScrolled
+            ? 'h-16 bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-2xs'
+            : 'h-20 bg-white/95 border-b border-transparent',
+          className
         )}
       >
-        <nav
-          aria-label="Mobile navigation"
-          className="max-w-7xl mx-auto px-6 py-5 flex flex-col gap-1.5"
-        >
-          {navItems.map((item) => {
-            const active = isLinkActive(item.href);
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                tabIndex={mobileMenuOpen ? 0 : -1}
-                aria-current={active ? 'page' : undefined}
-                onClick={() => setMobileMenuOpen(false)}
-                className={cn(
-                  'text-[15px] font-medium px-4 py-2.5 rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-1',
-                  active
-                    ? 'bg-gray-100 text-[#01163B] font-semibold'
-                    : 'text-zinc-600 hover:bg-gray-100 hover:text-[#01163B]'
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+        <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between gap-4">
+          {/* Left: Brand Logo */}
+          <Link
+            href="/"
+            aria-label="Zenvisoft Home"
+            className="group flex flex-col items-start gap-0 select-none shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
+          >
+            <div className="text-2xl font-black tracking-tight text-[#01163B] flex items-center">
+              Zenvi
+              <span className="text-blue-600 group-hover:translate-x-0.5 transition-transform duration-300">
+                soft
+              </span>
+            </div>
+            <span className="text-[9px] font-bold tracking-[0.25em] text-zinc-400 uppercase -mt-1">
+              SOFTWARE COMPANY
+            </span>
+          </Link>
 
-          <div className="pt-4 mt-2 border-t border-zinc-100">
+          {/* Center: Main Navigation */}
+          <nav
+            aria-label="Main"
+            className="hidden lg:flex items-center gap-1"
+          >
+            {navItems.map((item) => {
+              if (item.hasMegaMenu) {
+                const servicesActive = isRouteActive(pathname, item.href);
+
+                return (
+                  <div
+                    key={item.label}
+                    onMouseEnter={openMegaMenu}
+                    onMouseLeave={scheduleCloseMegaMenu}
+                    onBlur={handleMegaBlur}
+                  >
+                    <button
+                      ref={servicesTriggerRef}
+                      type="button"
+                      aria-haspopup="true"
+                      aria-expanded={megaMenuOpen}
+                      aria-controls="services-mega-menu"
+                      onFocus={openMegaMenu}
+                      onClick={() => setMegaMenuOpen((prev) => !prev)}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[15px] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2',
+                        servicesActive || megaMenuOpen
+                          ? 'text-[#01163B] bg-[#01163B]/[0.06] font-semibold'
+                          : 'text-gray-600 hover:text-[#01163B] hover:bg-gray-100/80'
+                      )}
+                    >
+                      <span>{item.label}</span>
+                      <ChevronDown
+                        className={cn(
+                          'w-4 h-4 transition-transform duration-200',
+                          megaMenuOpen ? 'rotate-180 text-[#01163B]' : 'text-gray-400'
+                        )}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    <MegaMenu
+                      id="services-mega-menu"
+                      isOpen={megaMenuOpen}
+                      items={SERVICE_MEGA_ITEMS}
+                      onClose={closeMegaMenuImmediate}
+                      onMouseEnter={openMegaMenu}
+                      onMouseLeave={scheduleCloseMegaMenu}
+                    />
+                  </div>
+                );
+              }
+
+              return (
+                <NavLink key={item.label} href={item.href}>
+                  {item.label}
+                </NavLink>
+              );
+            })}
+          </nav>
+
+          {/* Right: Contact Link + CTA Button */}
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
+            <NavLink href="/contact">Contact</NavLink>
+
             <Link
               href={ctaHref}
-              tabIndex={mobileMenuOpen ? 0 : -1}
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full bg-gradient-to-r from-[#01163B] via-[#092b6d] to-[#01163B] text-white text-[15px] font-medium shadow-md shadow-[#01163B]/20 hover:shadow-lg hover:shadow-[#01163B]/30 hover:translate-y-[-2px] active:translate-y-0 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
+              className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full bg-gradient-to-r from-[#01163B] via-[#092b6d] to-[#01163B] text-white text-sm font-semibold shadow-md shadow-[#01163B]/20 hover:shadow-lg hover:shadow-[#01163B]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
             >
               <span>{ctaLabel}</span>
               <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </Link>
           </div>
-        </nav>
-      </div>
-    </header>
+
+          {/* Mobile Hamburger Trigger (below lg) */}
+          <div className="flex lg:hidden items-center">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-menu-drawer"
+              className="w-10 h-10 rounded-full inline-flex items-center justify-center text-gray-700 hover:bg-gray-100 hover:text-[#01163B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
+            >
+              <Menu className="w-6 h-6" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Slide-In Panel (rendered outside <header> so backdrop-blur never clips h-dvh) */}
+      <MobileMenu
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        navItems={navItems}
+        serviceItems={SERVICE_MEGA_ITEMS}
+        ctaLabel={ctaLabel}
+        ctaHref={ctaHref}
+      />
+    </>
   );
 }

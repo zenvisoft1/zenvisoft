@@ -1,8 +1,9 @@
 import React from 'react';
-import { Mail, Phone, Clock } from 'lucide-react';
+import { Mail, Clock } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { ContactForm } from '@/components/shared/ContactForm';
 import { SectionHeader } from '@/components/ui/SectionHeader';
+import { WhatsappIcon } from '@/components/ui/SocialIcons';
 
 export function ContactSection() {
   return (
@@ -22,35 +23,48 @@ export function ContactSection() {
             {/* Direct Contact Cards */}
             <div className="flex flex-col gap-4 mt-2">
               <div className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs">
-                <div className="w-12 h-12 rounded-xl bg-[#01163B]/10 text-[#01163B] flex items-center justify-center border border-[#01163B]/20">
+                <div className="w-12 h-12 rounded-xl bg-[#01163B]/10 text-[#01163B] flex items-center justify-center border border-[#01163B]/20 shrink-0">
                   <Mail className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <span className="text-xs text-zinc-400 font-medium">Email us</span>
-                  <p className="text-sm font-bold text-zinc-900">hello@zenvisoft.com</p>
+                  <span className="text-xs text-zinc-400 font-medium">
+                    Email us
+                  </span>
+                  <p className="text-sm font-bold text-zinc-900">
+                    hello@zenvisoft.com
+                  </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs">
-                <div className="w-12 h-12 rounded-xl bg-[#01163B]/10 text-[#01163B] flex items-center justify-center border border-[#01163B]/20">
-                  <Phone className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <span className="text-xs text-zinc-400 font-medium">Call us</span>
-                  <p className="text-sm font-bold text-zinc-900">+1 (800) 555-ZENVI</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs">
-                <div className="w-12 h-12 rounded-xl bg-[#01163B]/10 text-[#01163B] flex items-center justify-center border border-[#01163B]/20">
-                  <Clock className="w-5 h-5" aria-hidden="true" />
+              <a
+                href="https://wa.me/8801571320243"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs hover:border-[#01163B]/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B]/30"
+              >
+                <div className="w-12 h-12 rounded-xl bg-[#01163B]/10 text-[#01163B] flex items-center justify-center border border-[#01163B]/20 shrink-0">
+                  <WhatsappIcon className="w-5 h-5" />
                 </div>
                 <div>
                   <span className="text-xs text-zinc-400 font-medium">
-                    Response time: within 24 hours
+                    WhatsApp / International
                   </span>
                   <p className="text-sm font-bold text-zinc-900">
-                    Guaranteed within 24 hours
+                    +880 1571-320243
+                  </p>
+                </div>
+              </a>
+
+              <div className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs">
+                <div className="w-12 h-12 rounded-xl bg-[#01163B]/10 text-[#01163B] flex items-center justify-center border border-[#01163B]/20 shrink-0">
+                  <Clock className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-zinc-900">
+                    Reply within 24 hours
+                  </p>
+                  <p className="text-xs text-zinc-500 mt-0.5">
+                    We work across US, UK, EU &amp; Middle East time zones.
                   </p>
                 </div>
               </div>

@@ -65,7 +65,7 @@ export async function seedDefaultDataAction(): Promise<ActionResult> {
     }
     if (projectsCount === 0) {
       await Project.insertMany(DEFAULT_PROJECTS);
-      seeded.push('Projects');
+      seeded.push('Case Studies');
     }
     if (teamCount === 0) {
       await TeamMember.insertMany(DEFAULT_TEAM_MEMBERS);
@@ -193,7 +193,7 @@ export async function deleteServiceAction(id: string): Promise<ActionResult> {
 =========================== */
 const projectSchema = z.object({
   id: z.string().optional(),
-  title: z.string().trim().min(2, 'Project title is required.'),
+  title: z.string().trim().min(2, 'Case study title is required.'),
   slug: z.string().trim().optional(),
   category: z.string().trim().default('SaaS'),
   description: z.string().trim().min(10, 'Description is required.'),
@@ -224,7 +224,7 @@ export async function saveProjectAction(
     if (!parsed.success) {
       return {
         success: false,
-        message: parsed.error.issues[0]?.message || 'Invalid project data.',
+        message: parsed.error.issues[0]?.message || 'Invalid case study data.',
       };
     }
 
@@ -253,13 +253,13 @@ export async function saveProjectAction(
     revalidatePath('/admin/projects');
     return {
       success: true,
-      message: id ? 'Project updated successfully.' : 'Project added successfully.',
+      message: id ? 'Case study updated successfully.' : 'Case study added successfully.',
     };
   } catch (error) {
     console.error('[Save Project Error]:', error);
     return {
       success: false,
-      message: error instanceof Error ? error.message : 'Failed to save project.',
+      message: error instanceof Error ? error.message : 'Failed to save case study.',
     };
   }
 }
@@ -271,11 +271,11 @@ export async function deleteProjectAction(id: string): Promise<ActionResult> {
     await Project.findByIdAndDelete(id);
     revalidateAll();
     revalidatePath('/admin/projects');
-    return { success: true, message: 'Project deleted.' };
+    return { success: true, message: 'Case study deleted.' };
   } catch (error) {
     return {
       success: false,
-      message: error instanceof Error ? error.message : 'Failed to delete project.',
+      message: error instanceof Error ? error.message : 'Failed to delete case study.',
     };
   }
 }

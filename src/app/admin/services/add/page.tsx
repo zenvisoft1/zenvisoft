@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { saveServiceAction } from '@/app/actions/admin';
 import { AdminEntityForm } from '@/components/admin/AdminActionForms';
+import { CloudinaryImageInput } from '@/components/admin/CloudinaryImageInput';
 
 export default function AddServicePage() {
   return (
@@ -38,33 +39,23 @@ export default function AddServicePage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="s-image" className="text-xs font-semibold text-zinc-700">
-                Image URL *
-              </label>
-              <input
-                id="s-image"
-                name="imageUrl"
-                type="url"
-                required
-                placeholder="https://images.unsplash.com/..."
-                className="bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm"
-              />
-            </div>
+          <CloudinaryImageInput
+            id="s-image"
+            name="imageUrl"
+            label="Service Image"
+          />
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="s-order" className="text-xs font-semibold text-zinc-700">
-                Display Order
-              </label>
-              <input
-                id="s-order"
-                name="order"
-                type="number"
-                defaultValue={1}
-                className="bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm"
-              />
-            </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="s-order" className="text-xs font-semibold text-zinc-700">
+              Display Order
+            </label>
+            <input
+              id="s-order"
+              name="order"
+              type="number"
+              defaultValue={1}
+              className="bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm"
+            />
           </div>
 
           <div className="flex flex-col gap-1.5">

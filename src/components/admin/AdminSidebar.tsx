@@ -21,7 +21,7 @@ const ADMIN_NAV = [
   { label: 'Overview', href: '/admin', icon: LayoutDashboard, exact: true },
   { label: 'Messages', href: '/admin/messages', icon: Mail },
   { label: 'Services', href: '/admin/services', icon: Layers },
-  { label: 'Projects', href: '/admin/projects', icon: FolderKanban },
+  { label: 'Case Studies', href: '/admin/projects', icon: FolderKanban },
   { label: 'Team Members', href: '/admin/team-members', icon: Users },
   { label: 'Careers', href: '/admin/careers', icon: Briefcase },
   { label: 'Testimonials', href: '/admin/settings', icon: MessageSquareQuote },

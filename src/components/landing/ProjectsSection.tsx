@@ -15,7 +15,7 @@ export async function ProjectsSection() {
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6 mb-16">
           <div className="flex flex-col gap-4 max-w-2xl">
             <Badge variant="outline" className="w-fit border-[#01163B] text-[#01163B]">
-              Projects Preview
+              Case Studies
             </Badge>
 
             <h2 className="text-4xl sm:text-5xl font-extrabold text-zinc-900 tracking-tight leading-tight">

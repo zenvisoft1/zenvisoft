@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { saveProjectAction } from '@/app/actions/admin';
 import { AdminEntityForm } from '@/components/admin/AdminActionForms';
+import { CloudinaryImageInput } from '@/components/admin/CloudinaryImageInput';
 import { getAdminProjectById } from '@/lib/queries';
 
 export const dynamic = 'force-dynamic';
@@ -28,15 +29,15 @@ export default async function EditProjectPage({
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-[#01163B] mb-2"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Projects</span>
+          <span>Back to Case Studies</span>
         </Link>
-        <h1 className="text-2xl font-extrabold text-zinc-900">Edit Project</h1>
+        <h1 className="text-2xl font-extrabold text-zinc-900">Edit Case Study</h1>
       </div>
 
       <div className="bg-white border border-zinc-200 rounded-2xl p-6">
         <AdminEntityForm
           action={saveProjectAction}
-          submitLabel="Update Project"
+          submitLabel="Update Case Study"
           redirectTo="/admin/projects"
           resetOnSuccess={false}
         >
@@ -45,7 +46,7 @@ export default async function EditProjectPage({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="p-title" className="text-xs font-semibold text-zinc-700">
-                Project Title *
+                Case Study Title *
               </label>
               <input
                 id="p-title"
@@ -75,33 +76,24 @@ export default async function EditProjectPage({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="p-image" className="text-xs font-semibold text-zinc-700">
-                Thumbnail Image URL *
-              </label>
-              <input
-                id="p-image"
-                name="imageUrl"
-                type="url"
-                required
-                defaultValue={project.imageUrl}
-                className="bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm"
-              />
-            </div>
+          <CloudinaryImageInput
+            id="p-image"
+            name="imageUrl"
+            label="Thumbnail Image"
+            defaultValue={project.imageUrl}
+          />
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="p-live" className="text-xs font-semibold text-zinc-700">
-                Live / Case Study URL (Optional)
-              </label>
-              <input
-                id="p-live"
-                name="liveUrl"
-                type="text"
-                defaultValue={project.liveUrl || ''}
-                className="bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm"
-              />
-            </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="p-live" className="text-xs font-semibold text-zinc-700">
+              Live / Case Study URL (Optional)
+            </label>
+            <input
+              id="p-live"
+              name="liveUrl"
+              type="text"
+              defaultValue={project.liveUrl || ''}
+              className="bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm"
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

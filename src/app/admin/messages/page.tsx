@@ -52,6 +52,11 @@ export default async function AdminMessagesPage() {
                         {msg.budget}
                       </span>
                     )}
+                    {msg.timeline && (
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#01163B] border border-blue-200/60">
+                        {msg.timeline}
+                      </span>
+                    )}
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500 mt-1">
                     <a
@@ -60,6 +65,7 @@ export default async function AdminMessagesPage() {
                     >
                       {msg.email}
                     </a>
+                    {msg.company && <span>• {msg.company}</span>}
                     {msg.phone && <span>• {msg.phone}</span>}
                     <span>• {new Date(msg.createdAt).toLocaleString()}</span>
                   </div>
