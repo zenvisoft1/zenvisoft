@@ -1,0 +1,91 @@
+import {
+  BarChart3,
+  Bot,
+  Boxes,
+  Briefcase,
+  Cloud,
+  Code,
+  Code2,
+  Cpu,
+  Database,
+  Globe,
+  Layers,
+  Layout,
+  LineChart,
+  Lock,
+  Monitor,
+  Palette,
+  PenTool,
+  Rocket,
+  Server,
+  Settings,
+  Shield,
+  ShoppingBag,
+  Smartphone,
+  Sparkles,
+  Terminal,
+  Workflow,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
+
+const SERVICE_ICON_MAP: Record<string, LucideIcon> = {
+  globe: Globe,
+  smartphone: Smartphone,
+  layers: Layers,
+  cpu: Cpu,
+  palette: Palette,
+  shoppingbag: ShoppingBag,
+  'shopping-bag': ShoppingBag,
+  code: Code,
+  code2: Code2,
+  cloud: Cloud,
+  server: Server,
+  database: Database,
+  shield: Shield,
+  sparkles: Sparkles,
+  bot: Bot,
+  workflow: Workflow,
+  linechart: LineChart,
+  'line-chart': LineChart,
+  barchart3: BarChart3,
+  'bar-chart-3': BarChart3,
+  boxes: Boxes,
+  terminal: Terminal,
+  rocket: Rocket,
+  wrench: Wrench,
+  settings: Settings,
+  zap: Zap,
+  monitor: Monitor,
+  layout: Layout,
+  pentool: PenTool,
+  'pen-tool': PenTool,
+  lock: Lock,
+  briefcase: Briefcase,
+};
+
+/**
+ * Safely maps a stored string icon name (e.g. "Globe", "Smartphone", "Cpu")
+ * to a Lucide icon component, falling back to `Layers`.
+ */
+export function resolveServiceIcon(iconName?: string | null): LucideIcon {
+  if (!iconName) return Layers;
+  const key = iconName.trim().toLowerCase().replace(/\s+/g, '');
+  return SERVICE_ICON_MAP[key] ?? Layers;
+}
+
+/**
+ * Returns true if the URL can be optimized by Next.js built-in Image Optimization
+ * (local assets or domains configured in next.config.ts remotePatterns).
+ */
+export function isNextOptimizableImage(url?: string | null): boolean {
+  if (!url) return false;
+  const trimmed = url.trim();
+  return (
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('https://res.cloudinary.com/') ||
+    trimmed.startsWith('https://images.unsplash.com/')
+  );
+}
+

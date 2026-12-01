@@ -1,11 +1,40 @@
 import React from 'react';
-import { Mail, Clock } from 'lucide-react';
+import { Clock, Mail } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { ContactForm } from '@/components/shared/ContactForm';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { WhatsappIcon } from '@/components/ui/SocialIcons';
+import { getPublishedServices } from '@/lib/data/services';
+import { getWhatsAppLink } from '@/lib/whatsapp';
 
-export function ContactSection() {
+const OTHER_SERVICE_OPTION = 'Other / Not sure yet';
+
+export interface ContactSectionProps {
+  selectedServiceSlug?: string;
+}
+
+export async function ContactSection({
+  selectedServiceSlug,
+}: ContactSectionProps = {}) {
+  const whatsAppUrl = getWhatsAppLink();
+  const publishedServices = await getPublishedServices();
+
+  const serviceOptions =
+    publishedServices.length > 0
+      ? [
+          ...publishedServices
+            .map((s) => s.title)
+            .filter((title) => title && title !== OTHER_SERVICE_OPTION),
+          OTHER_SERVICE_OPTION,
+        ]
+      : undefined;
+
+  const normalizedSlug = selectedServiceSlug?.trim().toLowerCase();
+  const matchedServiceTitle =
+    normalizedSlug && publishedServices.length > 0
+      ? (publishedServices.find((s) => s.slug === normalizedSlug)?.title ?? '')
+      : '';
+
   return (
     <section id="contact" className="py-24 bg-zinc-50 relative">
       <Container>
@@ -37,9 +66,10 @@ export function ContactSection() {
               </div>
 
               <a
-                href="https://wa.me/8801571320243"
+                href={whatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="Chat with Zenvisoft on WhatsApp (opens in a new tab)"
                 className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs hover:border-[#01163B]/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B]/30"
               >
                 <div className="w-12 h-12 rounded-xl bg-[#01163B]/10 text-[#01163B] flex items-center justify-center border border-[#01163B]/20 shrink-0">
@@ -50,7 +80,7 @@ export function ContactSection() {
                     WhatsApp / International
                   </span>
                   <p className="text-sm font-bold text-zinc-900">
-                    +880 1571-320243
+                    Chat directly with our engineering team
                   </p>
                 </div>
               </a>
@@ -73,7 +103,23 @@ export function ContactSection() {
 
           {/* Right Column Form */}
           <div className="lg:col-span-7 bg-white border border-zinc-200/80 rounded-3xl p-8 sm:p-10 shadow-xl relative">
-            <ContactForm />
+            <ContactForm
+              serviceOptions={serviceOptions}
+              initialService={matchedServiceTitle}
+            />
+
+            <div className="mt-5 pt-5 border-t border-zinc-100 text-center text-xs text-zinc-500">
+              Prefer a quick chat?{' '}
+              <a
+                href={whatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chat with Zenvisoft on WhatsApp (opens in a new tab)"
+                className="font-semibold text-[#01163B] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] rounded-xs"
+              >
+                Message us on WhatsApp
+              </a>
+            </div>
           </div>
         </div>
       </Container>

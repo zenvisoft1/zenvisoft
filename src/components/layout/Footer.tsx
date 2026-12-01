@@ -8,8 +8,19 @@ import {
   LinkedinIcon,
   WhatsappIcon,
 } from '@/components/ui/SocialIcons';
+import {
+  FALLBACK_NAV_SERVICES,
+  type NavServiceItem,
+} from '@/data/navigation';
+import { getWhatsAppLink } from '@/lib/whatsapp';
 
-export function Footer() {
+export interface FooterProps {
+  serviceItems?: NavServiceItem[];
+}
+
+export function Footer({ serviceItems = FALLBACK_NAV_SERVICES }: FooterProps) {
+  const footerServices =
+    serviceItems.length > 0 ? serviceItems.slice(0, 6) : FALLBACK_NAV_SERVICES;
   return (
     <footer className="bg-zinc-950 text-zinc-400 pt-20 pb-12 border-t border-zinc-900 overflow-hidden relative">
       {/* Background Decorative Glow */}
@@ -62,10 +73,10 @@ export function Footer() {
                 <InstagramIcon className="w-4 h-4" />
               </a>
               <a
-                href="https://wa.me/8801571320243"
+                href={getWhatsAppLink()}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="WhatsApp"
+                aria-label="Chat with Zenvisoft on WhatsApp (opens in a new tab)"
                 className="w-9 h-9 rounded-full bg-zinc-900 hover:bg-[#01163B] hover:text-blue-300 border border-zinc-800 flex items-center justify-center text-zinc-400 transition-colors"
               >
                 <WhatsappIcon className="w-4 h-4" />
@@ -77,11 +88,24 @@ export function Footer() {
           <div className="flex flex-col gap-4">
             <h4 className="text-xs font-bold uppercase tracking-wider text-white">Services</h4>
             <ul className="flex flex-col gap-2.5 text-sm">
-              <li><Link href="/services" className="hover:text-blue-400 transition-colors">Web App Development</Link></li>
-              <li><Link href="/services" className="hover:text-blue-400 transition-colors">Mobile Engineering</Link></li>
-              <li><Link href="/services" className="hover:text-blue-400 transition-colors">AI & Machine Learning</Link></li>
-              <li><Link href="/services" className="hover:text-blue-400 transition-colors">Cloud & DevOps</Link></li>
-              <li><Link href="/services" className="hover:text-blue-400 transition-colors">UI/UX Product Design</Link></li>
+              {footerServices.map((item) => (
+                <li key={`${item.href}-${item.title}`}>
+                  <Link
+                    href={item.href}
+                    className="hover:text-blue-400 transition-colors"
+                  >
+                    {item.title}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  href="/services"
+                  className="text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors inline-flex items-center gap-1 pt-0.5"
+                >
+                  View all services &rarr;
+                </Link>
+              </li>
             </ul>
           </div>
 

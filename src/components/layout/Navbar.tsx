@@ -5,17 +5,20 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, ChevronDown, Menu } from 'lucide-react';
 import {
+  FALLBACK_NAV_SERVICES,
   MAIN_NAV_ITEMS,
-  SERVICE_MEGA_ITEMS,
   type MainNavItem,
+  type NavServiceItem,
 } from '@/data/navigation';
 import { cn } from '@/lib/utils';
+import { getWhatsAppLink } from '@/lib/whatsapp';
 import { MegaMenu } from './MegaMenu';
 import { MobileMenu } from './MobileMenu';
 import { isRouteActive, NavLink } from './NavLink';
 
 export interface NavbarProps {
   navItems?: MainNavItem[];
+  serviceItems?: NavServiceItem[];
   ctaLabel?: string;
   ctaHref?: string;
   className?: string;
@@ -25,8 +28,9 @@ const CLOSE_DELAY_MS = 150;
 
 export function Navbar({
   navItems = MAIN_NAV_ITEMS,
+  serviceItems = FALLBACK_NAV_SERVICES,
   ctaLabel = 'Book a Free Call',
-  ctaHref = '/contact',
+  ctaHref = getWhatsAppLink(),
   className,
 }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -178,7 +182,7 @@ export function Navbar({
                     <MegaMenu
                       id="services-mega-menu"
                       isOpen={megaMenuOpen}
-                      items={SERVICE_MEGA_ITEMS}
+                      items={serviceItems}
                       onClose={closeMegaMenuImmediate}
                       onMouseEnter={openMegaMenu}
                       onMouseLeave={scheduleCloseMegaMenu}
@@ -199,13 +203,16 @@ export function Navbar({
           <div className="hidden lg:flex items-center gap-3 shrink-0">
             <NavLink href="/contact">Contact</NavLink>
 
-            <Link
+            <a
               href={ctaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat with Zenvisoft on WhatsApp (opens in a new tab)"
               className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full bg-gradient-to-r from-[#01163B] via-[#092b6d] to-[#01163B] text-white text-sm font-semibold shadow-md shadow-[#01163B]/20 hover:shadow-lg hover:shadow-[#01163B]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
             >
               <span>{ctaLabel}</span>
               <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-            </Link>
+            </a>
           </div>
 
           {/* Mobile Hamburger Trigger (below lg) */}
@@ -229,7 +236,7 @@ export function Navbar({
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
         navItems={navItems}
-        serviceItems={SERVICE_MEGA_ITEMS}
+        serviceItems={serviceItems}
         ctaLabel={ctaLabel}
         ctaHref={ctaHref}
       />

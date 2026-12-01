@@ -5,19 +5,21 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, ChevronDown, X } from 'lucide-react';
 import {
+  FALLBACK_NAV_SERVICES,
   MAIN_NAV_ITEMS,
-  SERVICE_MEGA_ITEMS,
   type MainNavItem,
-  type ServiceMegaItem,
+  type NavServiceItem,
 } from '@/data/navigation';
+import { resolveServiceIcon } from '@/lib/service-icons';
 import { cn } from '@/lib/utils';
+import { getWhatsAppLink } from '@/lib/whatsapp';
 import { isRouteActive } from './NavLink';
 
 export interface MobileMenuProps {
   isOpen: boolean;
   onClose: () => void;
   navItems?: MainNavItem[];
-  serviceItems?: ServiceMegaItem[];
+  serviceItems?: NavServiceItem[];
   ctaLabel?: string;
   ctaHref?: string;
 }
@@ -26,12 +28,13 @@ export function MobileMenu({
   isOpen,
   onClose,
   navItems = MAIN_NAV_ITEMS,
-  serviceItems = SERVICE_MEGA_ITEMS,
+  serviceItems = FALLBACK_NAV_SERVICES,
   ctaLabel = 'Book a Free Call',
-  ctaHref = '/contact',
+  ctaHref = getWhatsAppLink(),
 }: MobileMenuProps) {
   const [servicesExpanded, setServicesExpanded] = useState(false);
   const pathname = usePathname();
+  const isContactActive = pathname === '/contact';
 
   // Lock body scroll while mobile drawer is open
   useEffect(() => {
@@ -156,11 +159,14 @@ export function MobileMenu({
                     )}
                   >
                     <div className="overflow-hidden flex flex-col gap-1 pl-3 border-l-2 border-blue-100 ml-4">
-                      {serviceItems.map((service) => {
-                        const Icon = service.icon;
+                      {(serviceItems.length > 0
+                        ? serviceItems
+                        : FALLBACK_NAV_SERVICES
+                      ).map((service) => {
+                        const Icon = resolveServiceIcon(service.iconName);
                         return (
                           <Link
-                            key={service.title}
+                            key={`${service.href}-${service.title}`}
                             href={service.href}
                             tabIndex={isOpen && servicesExpanded ? 0 : -1}
                             onClick={onClose}
@@ -173,7 +179,7 @@ export function MobileMenu({
                               <span className="text-sm font-semibold text-gray-900">
                                 {service.title}
                               </span>
-                              <span className="text-xs text-gray-500 leading-snug">
+                              <span className="text-xs text-gray-500 leading-snug line-clamp-2">
                                 {service.description}
                               </span>
                             </div>
@@ -212,37 +218,39 @@ export function MobileMenu({
               </Link>
             );
           })}
+        </nav>
 
+        {/* Sticky Bottom Actions: Secondary Contact + Primary WhatsApp CTA */}
+        <div className="p-5 border-t border-gray-200 bg-white shrink-0 flex flex-col gap-2.5">
           <Link
             href="/contact"
             tabIndex={isOpen ? 0 : -1}
-            aria-current={pathname === '/contact' ? 'page' : undefined}
+            aria-current={isContactActive ? 'page' : undefined}
             onClick={onClose}
             className={cn(
-              'px-4 py-3 rounded-xl text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B]',
-              pathname === '/contact'
-                ? 'text-[#01163B] bg-[#01163B]/[0.06] font-semibold'
-                : 'text-gray-700 hover:bg-gray-100 hover:text-[#01163B]'
+              'w-full h-11 px-5 rounded-full border text-[15px] font-medium inline-flex items-center justify-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2',
+              isContactActive
+                ? 'border-[#01163B] bg-[#01163B]/[0.06] text-[#01163B] font-semibold'
+                : 'border-gray-200 bg-white text-[#01163B] hover:border-[#01163B] hover:bg-[#01163B]/5'
             )}
           >
             Contact
           </Link>
-        </nav>
 
-        {/* Sticky Bottom CTA */}
-        <div className="p-5 border-t border-gray-200 bg-white shrink-0">
-          <Link
+          <a
             href={ctaHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Chat with Zenvisoft on WhatsApp (opens in a new tab)"
             tabIndex={isOpen ? 0 : -1}
             onClick={onClose}
             className="w-full h-12 px-6 rounded-full bg-gradient-to-r from-[#01163B] via-[#092b6d] to-[#01163B] text-white text-[15px] font-medium inline-flex items-center justify-center gap-2 shadow-md shadow-[#01163B]/20 hover:shadow-lg hover:shadow-[#01163B]/30 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
           >
             <span>{ctaLabel}</span>
             <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-          </Link>
+          </a>
         </div>
       </div>
     </div>
   );
 }
-

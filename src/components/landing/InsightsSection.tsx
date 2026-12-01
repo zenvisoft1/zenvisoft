@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { Container } from '@/components/layout/Container';
 import { Badge } from '@/components/ui/Badge';
 import { CheckCircle2, Sparkles, TrendingUp, Zap } from 'lucide-react';
@@ -49,11 +50,14 @@ export function InsightsSection() {
             </div>
 
             {/* Right Visual Image */}
-            <div className="relative rounded-3xl overflow-hidden border border-zinc-200 shadow-xl group">
-              <img
+            <div className="relative h-[400px] rounded-3xl overflow-hidden border border-zinc-200 shadow-xl group">
+              <Image
                 src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80"
                 alt="Engineering Collaboration"
-                className="w-full h-[400px] object-cover group-hover:scale-105 transition-transform duration-500"
+                fill
+                loading="lazy"
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-zinc-950/20 to-transparent flex items-end p-8">
                 <div className="bg-white/90 backdrop-blur-md p-4 rounded-2xl border border-zinc-200/60 flex items-center gap-4">
@@ -72,11 +76,14 @@ export function InsightsSection() {
           {/* Highlight Block 2: Client-Centric */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center lg:flex-row-reverse">
             {/* Left Visual Image */}
-            <div className="relative rounded-3xl overflow-hidden border border-zinc-200 shadow-xl group order-2 lg:order-1">
-              <img
+            <div className="relative h-[400px] rounded-3xl overflow-hidden border border-zinc-200 shadow-xl group order-2 lg:order-1">
+              <Image
                 src="https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=800&q=80"
                 alt="Design & Development System"
-                className="w-full h-[400px] object-cover group-hover:scale-105 transition-transform duration-500"
+                fill
+                loading="lazy"
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-zinc-950/20 to-transparent flex items-end p-8">
                 <div className="bg-white/90 backdrop-blur-md p-4 rounded-2xl border border-zinc-200/60 flex items-center gap-4">
@@ -108,15 +115,15 @@ export function InsightsSection() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
                 <div className="p-4 rounded-2xl bg-white border border-zinc-200/80">
-                  <span className="text-xl sm:text-2xl font-extrabold text-[#01163B] font-mono">[VERIFY: 40+]</span>
+                  <span className="text-xl sm:text-2xl font-extrabold text-[#01163B] font-mono">40+</span>
                   <p className="text-xs text-zinc-500 mt-1 font-medium">Products launched</p>
                 </div>
                 <div className="p-4 rounded-2xl bg-white border border-zinc-200/80">
-                  <span className="text-xl sm:text-2xl font-extrabold text-[#01163B] font-mono">[VERIFY: 99.9%]</span>
+                  <span className="text-xl sm:text-2xl font-extrabold text-[#01163B] font-mono">99.9%</span>
                   <p className="text-xs text-zinc-500 mt-1 font-medium">Average uptime</p>
                 </div>
                 <div className="p-4 rounded-2xl bg-white border border-zinc-200/80">
-                  <span className="text-xl sm:text-2xl font-extrabold text-[#01163B] font-mono">[VERIFY: 12 wks]</span>
+                  <span className="text-xl sm:text-2xl font-extrabold text-[#01163B] font-mono">4–8 wks</span>
                   <p className="text-xs text-zinc-500 mt-1 font-medium">Average delivery</p>
                 </div>
               </div>

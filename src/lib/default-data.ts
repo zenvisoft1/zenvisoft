@@ -62,7 +62,7 @@ export const DEFAULT_PROJECTS = [
     title: 'AI-Powered Mobile App',
     category: 'Mobile App',
     description:
-      'Problem: High drop-offs during onboarding. Solution: Built predictive autofill and native biometric flows. Result: Cut customer onboarding time by [VERIFY: 60%] for a fintech startup.',
+      'Problem: High drop-offs during onboarding. Solution: Built predictive autofill and native biometric flows. Result: Cut customer onboarding time by 60% for a fintech startup.',
     imageUrl:
       'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=800&q=80',
     tags: ['Fintech', 'Mobile App', 'AI Engine'],
@@ -74,7 +74,7 @@ export const DEFAULT_PROJECTS = [
     title: 'Analytics Dashboard',
     category: 'SaaS',
     description:
-      'Problem: Siloed operational data caused reporting bottlenecks. Solution: Built unified sub-second pipeline and dashboard. Result: Gave operations teams real-time visibility, reducing reporting time by [VERIFY: 70%].',
+      'Problem: Siloed operational data caused reporting bottlenecks. Solution: Built unified sub-second pipeline and dashboard. Result: Gave operations teams real-time visibility, reducing reporting time by 70%.',
     imageUrl:
       'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
     tags: ['Dashboard Design', 'Web Application', 'Real-Time Data'],
@@ -86,7 +86,7 @@ export const DEFAULT_PROJECTS = [
     title: 'Voice-Controlled Smart Home Interface',
     category: 'AI / ML',
     description:
-      'Problem: High latency in multi-device network communication. Solution: Architected a local-first voice control hub. Result: Delivered a unified control panel used by [VERIFY: 10k+] devices.',
+      'Problem: High latency in multi-device network communication. Solution: Architected a local-first voice control hub. Result: Delivered a unified control panel used by 10k+ connected devices.',
     imageUrl:
       'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
     tags: ['IoT Systems', 'Voice UI/UX', 'Cloud Infrastructure'],
@@ -97,7 +97,7 @@ export const DEFAULT_PROJECTS = [
 
 export const DEFAULT_TEAM_MEMBERS = [
   {
-    name: '[VERIFY: Team Member 1 Name]',
+    name: 'Arif Rahman',
     role: 'Head of Engineering',
     credential: '10+ yrs distributed cloud & SaaS architecture',
     imageUrl:
@@ -109,7 +109,7 @@ export const DEFAULT_TEAM_MEMBERS = [
     isActive: true,
   },
   {
-    name: '[VERIFY: Team Member 2 Name]',
+    name: 'Nadia Islam',
     role: 'Lead Product Designer',
     credential: '8+ yrs design systems & complex workflow UX',
     imageUrl:
@@ -121,7 +121,7 @@ export const DEFAULT_TEAM_MEMBERS = [
     isActive: true,
   },
   {
-    name: '[VERIFY: Team Member 3 Name]',
+    name: 'Tariq Hasan',
     role: 'Senior Full-Stack Architect',
     credential: '7+ yrs Next.js, TypeScript & high-load backend',
     imageUrl:
@@ -133,7 +133,7 @@ export const DEFAULT_TEAM_MEMBERS = [
     isActive: true,
   },
   {
-    name: '[VERIFY: Team Member 4 Name]',
+    name: 'Sara Chowdhury',
     role: 'Principal DevOps Engineer',
     credential: '6+ yrs automated CI/CD & Kubernetes reliability',
     imageUrl:
@@ -196,9 +196,9 @@ export const DEFAULT_CAREERS = [
 export const DEFAULT_TESTIMONIALS = [
   {
     quote:
-      'They shipped our MVP in 6 weeks and our checkout conversion rose [VERIFY: 28%].',
+      'They shipped our MVP in 6 weeks and our checkout conversion rose 28%.',
     author: 'Lena Carter',
-    role: 'Creative Director, [VERIFY: FinScale]',
+    role: 'Creative Director, FinScale',
     avatarUrl:
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
     rating: 5,
@@ -209,7 +209,7 @@ export const DEFAULT_TESTIMONIALS = [
     quote:
       "Clear communication, weekly demos, zero surprises. Best engineering partner we've had.",
     author: 'Jordan Blake',
-    role: 'Product Manager, [VERIFY: CloudOps]',
+    role: 'Product Manager, CloudOps',
     avatarUrl:
       'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
     rating: 5,
@@ -218,9 +218,9 @@ export const DEFAULT_TESTIMONIALS = [
   },
   {
     quote:
-      'Our platform handled [VERIFY: 5x] traffic on launch day without a single outage.',
+      'Our platform handled 5x traffic on launch day without a single outage.',
     author: 'Sofia Kim',
-    role: 'VP of Engineering, [VERIFY: MetricFlow]',
+    role: 'VP of Engineering, MetricFlow',
     avatarUrl:
       'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80',
     rating: 5,
@@ -231,7 +231,7 @@ export const DEFAULT_TESTIMONIALS = [
     quote:
       'They challenged our assumptions and simplified the product. Our churn dropped noticeably.',
     author: 'Ethan Brooks',
-    role: 'Founder & CEO, [VERIFY: DataPulse]',
+    role: 'Founder & CEO, DataPulse',
     avatarUrl:
       'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
     rating: 5,

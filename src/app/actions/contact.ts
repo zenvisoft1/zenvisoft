@@ -42,7 +42,7 @@ const contactSchema = z.object({
     .string()
     .trim()
     .min(1, 'Please select a service')
-    .max(120, 'Please select a service'),
+    .max(160, 'Please select a service'),
   budget: z.string().trim().max(80).optional(),
   timeline: z.string().trim().max(80).optional(),
   details: z
@@ -171,8 +171,8 @@ export async function submitContactAction(
       }
     }
 
-    revalidatePath('/admin');
-    revalidatePath('/admin/messages');
+    revalidatePath('/dashboard');
+    revalidatePath('/dashboard/messages');
 
     return {
       success: true,

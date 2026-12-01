@@ -1,8 +1,10 @@
 import React from 'react';
+import Image from 'next/image';
 import { Container } from '@/components/layout/Container';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ArrowUpRight, Play, Star, Sparkles } from 'lucide-react';
+import { getWhatsAppLink } from '@/lib/whatsapp';
 
 export function HeroSection() {
   return (
@@ -36,7 +38,15 @@ export function HeroSection() {
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto pt-2">
-            <Button href="/contact" size="lg" variant="gradient" className="w-full sm:w-auto">
+            <Button
+              href={getWhatsAppLink()}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat with Zenvisoft on WhatsApp (opens in a new tab)"
+              size="lg"
+              variant="gradient"
+              className="w-full sm:w-auto"
+            >
               <span>Book a free 30-min strategy call</span>
               <ArrowUpRight className="w-5 h-5 ml-1" />
             </Button>
@@ -51,24 +61,36 @@ export function HeroSection() {
           <div className="pt-8 flex flex-col sm:flex-row items-center gap-4 border-t border-zinc-200/80 mt-4">
             {/* Overlapping Avatars */}
             <div className="flex -space-x-3 items-center">
-              <img
+              <Image
                 src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80"
-                alt="Client 1"
+                alt="Client founder portrait"
+                width={40}
+                height={40}
+                sizes="40px"
                 className="w-10 h-10 rounded-full border-2 border-white object-cover shadow-xs"
               />
-              <img
+              <Image
                 src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&h=120&q=80"
-                alt="Client 2"
+                alt="Client CTO portrait"
+                width={40}
+                height={40}
+                sizes="40px"
                 className="w-10 h-10 rounded-full border-2 border-white object-cover shadow-xs"
               />
-              <img
+              <Image
                 src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&h=120&q=80"
-                alt="Client 3"
+                alt="Client product lead portrait"
+                width={40}
+                height={40}
+                sizes="40px"
                 className="w-10 h-10 rounded-full border-2 border-white object-cover shadow-xs"
               />
-              <img
+              <Image
                 src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80"
-                alt="Client 4"
+                alt="Client engineering VP portrait"
+                width={40}
+                height={40}
+                sizes="40px"
                 className="w-10 h-10 rounded-full border-2 border-white object-cover shadow-xs"
               />
               <div className="w-10 h-10 rounded-full bg-[#01163B] text-white text-[11px] font-bold flex items-center justify-center border-2 border-white">
@@ -84,7 +106,7 @@ export function HeroSection() {
                 <span className="text-xs font-bold text-zinc-900 ml-1.5">5.0 / 5.0</span>
               </div>
               <span className="text-xs text-zinc-500">
-                Trusted by [VERIFY: 30+] funded startups worldwide
+                Trusted by 30+ startups and growing teams worldwide
               </span>
             </div>
           </div>

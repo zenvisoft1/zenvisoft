@@ -1,18 +1,8 @@
-import type { LucideIcon } from 'lucide-react';
-import {
-  Cpu,
-  Globe,
-  Layers,
-  Palette,
-  ShoppingBag,
-  Smartphone,
-} from 'lucide-react';
-
-export interface ServiceMegaItem {
+export interface NavServiceItem {
   title: string;
   description: string;
   href: string;
-  icon: LucideIcon;
+  iconName: string;
 }
 
 export interface MainNavItem {
@@ -21,44 +11,48 @@ export interface MainNavItem {
   hasMegaMenu?: boolean;
 }
 
-export const SERVICE_MEGA_ITEMS: ServiceMegaItem[] = [
+export const FALLBACK_NAV_SERVICES: NavServiceItem[] = [
   {
     title: 'Custom Web Applications',
     description: 'High-performance Next.js & cloud-native web platforms.',
-    href: '/services#web-dev',
-    icon: Globe,
+    href: '/services',
+    iconName: 'Globe',
   },
   {
     title: 'Mobile App Development',
     description: 'Cross-platform iOS & Android apps with native speed.',
-    href: '/services#mobile-app',
-    icon: Smartphone,
+    href: '/services',
+    iconName: 'Smartphone',
   },
   {
     title: 'SaaS Product Development',
     description: 'Multi-tenant architectures, billing & role-based access.',
-    href: '/services#saas',
-    icon: Layers,
+    href: '/services',
+    iconName: 'Layers',
   },
   {
     title: 'AI & Process Automation',
     description: 'Custom AI agents, LLM integrations & workflow automation.',
-    href: '/services#ai-automation',
-    icon: Cpu,
+    href: '/services',
+    iconName: 'Cpu',
   },
   {
     title: 'UI/UX Design',
     description: 'Conversion-focused interfaces and scalable design systems.',
-    href: '/services#ux-ui',
-    icon: Palette,
+    href: '/services',
+    iconName: 'Palette',
   },
   {
     title: 'E-commerce Development',
     description: 'Fast, headless storefronts engineered for global sales.',
-    href: '/services#ecommerce',
-    icon: ShoppingBag,
+    href: '/services',
+    iconName: 'ShoppingBag',
   },
 ];
+
+// Alias kept for backwards compatibility
+export const SERVICE_MEGA_ITEMS = FALLBACK_NAV_SERVICES;
+export type ServiceMegaItem = NavServiceItem;
 
 export const MAIN_NAV_ITEMS: MainNavItem[] = [
   { label: 'Services', href: '/services', hasMegaMenu: true },

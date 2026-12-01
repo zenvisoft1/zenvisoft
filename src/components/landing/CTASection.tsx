@@ -2,6 +2,7 @@ import React from 'react';
 import { Container } from '@/components/layout/Container';
 import { Button } from '@/components/ui/Button';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { getWhatsAppLink } from '@/lib/whatsapp';
 
 export function CTASection() {
   return (
@@ -30,7 +31,15 @@ export function CTASection() {
           </div>
 
           <div className="relative z-10 shrink-0">
-            <Button href="/contact" size="lg" variant="gradient" className="shadow-xl shadow-[#01163B]/50">
+            <Button
+              href={getWhatsAppLink()}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat with Zenvisoft on WhatsApp (opens in a new tab)"
+              size="lg"
+              variant="gradient"
+              className="shadow-xl shadow-[#01163B]/50"
+            >
               <span>Book a free strategy call</span>
               <ArrowUpRight className="w-5 h-5 ml-1" />
             </Button>

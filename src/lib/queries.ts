@@ -9,6 +9,7 @@ import {
 import { Career } from '@/models/Career';
 import { Contact } from '@/models/Contact';
 import { Project } from '@/models/Project';
+import { Review } from '@/models/Review';
 import { Service } from '@/models/Service';
 import { TeamMember } from '@/models/TeamMember';
 import { Testimonial } from '@/models/Testimonial';
@@ -85,7 +86,7 @@ export interface ContactMessageDTO {
 export async function getPublicServices(): Promise<ServiceItemDTO[]> {
   try {
     await connectDB();
-    const docs = await Service.find({ isActive: true })
+    const docs = await Service.find({ isPublished: true })
       .sort({ order: 1, createdAt: 1 })
       .lean();
     if (docs.length > 0) {
@@ -93,9 +94,9 @@ export async function getPublicServices(): Promise<ServiceItemDTO[]> {
         id: String(d._id),
         slug: d.slug,
         title: d.title,
-        description: d.description,
-        imageUrl: d.imageUrl,
-        techs: d.techs ?? [],
+        description: d.shortDescription,
+        imageUrl: d.cardImage?.url || d.hero?.image?.url || '',
+        techs: (d.tools?.items ?? []).map((t) => t.name),
         order: d.order ?? 0,
       }));
     }
@@ -117,16 +118,18 @@ export async function getPublicServices(): Promise<ServiceItemDTO[]> {
 export async function getPublicProjects(): Promise<ProjectItemDTO[]> {
   try {
     await connectDB();
-    const docs = await Project.find().sort({ order: 1, createdAt: -1 }).lean();
+    const docs = await Project.find({ isPublished: true })
+      .sort({ order: 1, createdAt: -1 })
+      .lean();
     if (docs.length > 0) {
       return docs.map((d) => ({
         id: String(d._id),
         slug: d.slug,
         title: d.title,
         category: d.category,
-        description: d.description,
-        imageUrl: d.imageUrl,
-        tags: d.tags ?? [],
+        description: d.summary,
+        imageUrl: d.thumbnail?.url || '',
+        tags: d.techStack ?? [],
         liveUrl: d.liveUrl,
         order: d.order ?? 0,
       }));
@@ -150,19 +153,19 @@ export async function getPublicProjects(): Promise<ProjectItemDTO[]> {
 export async function getPublicTeamMembers(): Promise<TeamMemberDTO[]> {
   try {
     await connectDB();
-    const docs = await TeamMember.find({ isActive: true })
+    const docs = await TeamMember.find({ isVisible: true })
       .sort({ order: 1, createdAt: 1 })
       .lean();
     if (docs.length > 0) {
       return docs.map((d) => ({
         id: String(d._id),
-        name: d.name,
-        role: d.role,
-        credential: d.credential ?? '',
-        imageUrl: d.imageUrl,
-        linkedinUrl: d.linkedinUrl,
-        facebookUrl: d.facebookUrl,
-        email: d.email,
+        name: d.fullName,
+        role: d.roleTitle,
+        credential: d.specialtyTag || d.bio || '',
+        imageUrl: d.photo?.url || '',
+        linkedinUrl: d.socials?.linkedin,
+        facebookUrl: d.socials?.facebook,
+        email: undefined,
         order: d.order ?? 0,
       }));
     }
@@ -220,6 +223,21 @@ export async function getPublicCareers(): Promise<CareerDTO[]> {
 export async function getPublicTestimonials(): Promise<TestimonialDTO[]> {
   try {
     await connectDB();
+    const reviewDocs = await Review.find({ isVisible: true })
+      .sort({ order: 1, createdAt: -1 })
+      .lean();
+    if (reviewDocs.length > 0) {
+      return reviewDocs.map((r) => ({
+        id: String(r._id),
+        quote: r.message,
+        author: r.clientName,
+        role: r.company ? `${r.clientRole}, ${r.company}` : r.clientRole,
+        avatarUrl: r.avatar?.url || '',
+        rating: r.rating ?? 5,
+        order: r.order ?? 0,
+      }));
+    }
+
     const docs = await Testimonial.find({ isActive: true })
       .sort({ order: 1, createdAt: -1 })
       .lean();
@@ -259,9 +277,9 @@ export async function getAdminServices(): Promise<ServiceItemDTO[]> {
     id: String(d._id),
     slug: d.slug,
     title: d.title,
-    description: d.description,
-    imageUrl: d.imageUrl,
-    techs: d.techs ?? [],
+    description: d.shortDescription,
+    imageUrl: d.cardImage?.url || d.hero?.image?.url || '',
+    techs: (d.tools?.items ?? []).map((t) => t.name),
     order: d.order ?? 0,
   }));
 }
@@ -274,9 +292,9 @@ export async function getAdminServiceById(id: string): Promise<ServiceItemDTO | 
     id: String(d._id),
     slug: d.slug,
     title: d.title,
-    description: d.description,
-    imageUrl: d.imageUrl,
-    techs: d.techs ?? [],
+    description: d.shortDescription,
+    imageUrl: d.cardImage?.url || d.hero?.image?.url || '',
+    techs: (d.tools?.items ?? []).map((t) => t.name),
     order: d.order ?? 0,
   };
 }
@@ -289,9 +307,9 @@ export async function getAdminProjects(): Promise<ProjectItemDTO[]> {
     slug: d.slug,
     title: d.title,
     category: d.category,
-    description: d.description,
-    imageUrl: d.imageUrl,
-    tags: d.tags ?? [],
+    description: d.summary,
+    imageUrl: d.thumbnail?.url || '',
+    tags: d.techStack ?? [],
     liveUrl: d.liveUrl,
     order: d.order ?? 0,
   }));
@@ -306,9 +324,9 @@ export async function getAdminProjectById(id: string): Promise<ProjectItemDTO | 
     slug: d.slug,
     title: d.title,
     category: d.category,
-    description: d.description,
-    imageUrl: d.imageUrl,
-    tags: d.tags ?? [],
+    description: d.summary,
+    imageUrl: d.thumbnail?.url || '',
+    tags: d.techStack ?? [],
     liveUrl: d.liveUrl,
     order: d.order ?? 0,
   };
@@ -319,13 +337,13 @@ export async function getAdminTeamMembers(): Promise<TeamMemberDTO[]> {
   const docs = await TeamMember.find().sort({ order: 1, createdAt: -1 }).lean();
   return docs.map((d) => ({
     id: String(d._id),
-    name: d.name,
-    role: d.role,
-    credential: d.credential ?? '',
-    imageUrl: d.imageUrl,
-    linkedinUrl: d.linkedinUrl,
-    facebookUrl: d.facebookUrl,
-    email: d.email,
+    name: d.fullName,
+    role: d.roleTitle,
+    credential: d.specialtyTag || d.bio || '',
+    imageUrl: d.photo?.url || '',
+    linkedinUrl: d.socials?.linkedin,
+    facebookUrl: d.socials?.facebook,
+    email: undefined,
     order: d.order ?? 0,
   }));
 }
@@ -418,4 +436,3 @@ export async function getAdminDashboardStats() {
     })),
   };
 }
-

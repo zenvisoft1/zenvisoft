@@ -113,12 +113,25 @@ function SelectField({
   );
 }
 
-export function ContactForm() {
+export interface ContactFormProps {
+  serviceOptions?: string[];
+  initialService?: string;
+}
+
+export function ContactForm({
+  serviceOptions,
+  initialService = '',
+}: ContactFormProps = {}) {
   const [state, formAction, isPending] = useActionState(
     submitContactAction,
     INITIAL_STATE
   );
   const [renderCycle, setRenderCycle] = useState(0);
+
+  const resolvedServiceOptions =
+    serviceOptions && serviceOptions.length > 0
+      ? serviceOptions
+      : SERVICE_OPTIONS;
 
   useEffect(() => {
     if (!state.message) return;
@@ -276,9 +289,11 @@ export function ContactForm() {
         name="service"
         label="Service Required"
         placeholder="Select a service"
-        options={SERVICE_OPTIONS}
+        options={resolvedServiceOptions}
         required
-        defaultValue={values?.service ?? ''}
+        defaultValue={
+          values?.service ?? (state.success ? '' : initialService)
+        }
         error={state.errors?.service?.[0]}
       />
 

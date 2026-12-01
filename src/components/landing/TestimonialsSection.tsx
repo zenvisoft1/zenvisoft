@@ -1,8 +1,10 @@
 import React from 'react';
-import { Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import Image from 'next/image';
+import { Star } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { Badge } from '@/components/ui/Badge';
 import { getPublicTestimonials } from '@/lib/queries';
+import { isNextOptimizableImage } from '@/lib/service-icons';
 
 export async function TestimonialsSection() {
   const testimonials = (await getPublicTestimonials()).slice(0, 4);
@@ -53,11 +55,22 @@ export async function TestimonialsSection() {
 
               {/* Author Footer */}
               <div className="flex items-center gap-3 pt-4 border-t border-zinc-200/60">
-                <img
-                  src={item.avatarUrl}
-                  alt={item.author}
-                  className="w-10 h-10 rounded-full object-cover shrink-0"
-                />
+                {item.avatarUrl ? (
+                  <Image
+                    src={item.avatarUrl}
+                    alt={item.author}
+                    width={40}
+                    height={40}
+                    loading="lazy"
+                    sizes="40px"
+                    unoptimized={!isNextOptimizableImage(item.avatarUrl)}
+                    className="w-10 h-10 rounded-full object-cover shrink-0"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-[#01163B] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                    {item.author.charAt(0).toUpperCase()}
+                  </div>
+                )}
                 <div className="flex flex-col">
                   <span className="text-xs font-bold text-zinc-900">{item.author}</span>
                   <span className="text-[11px] text-zinc-500 font-medium">{item.role}</span>
@@ -65,22 +78,6 @@ export async function TestimonialsSection() {
               </div>
             </div>
           ))}
-        </div>
-
-        {/* Slider Circular Navigation Buttons */}
-        <div className="flex items-center justify-center gap-3 mt-10">
-          <button
-            className="w-10 h-10 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:bg-[#01163B] hover:text-white hover:border-[#01163B] transition-colors cursor-pointer"
-            aria-label="Previous"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
-            className="w-10 h-10 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:bg-[#01163B] hover:text-white hover:border-[#01163B] transition-colors cursor-pointer"
-            aria-label="Next"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
         </div>
       </Container>
     </section>

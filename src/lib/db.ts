@@ -19,11 +19,11 @@ if (!global.mongooseCache) {
 }
 
 export async function connectDB(): Promise<typeof mongoose> {
-  const MONGODB_URI = process.env.MONGODB_URI;
+  const MONGODB_URI = process.env.MONGODB_URI?.trim();
 
   if (!MONGODB_URI) {
     throw new Error(
-      'Please define the MONGODB_URI environment variable inside .env.local'
+      'Missing MONGODB_URI environment variable. Please define MONGODB_URI in .env.local.'
     );
   }
 
@@ -50,4 +50,3 @@ export async function connectDB(): Promise<typeof mongoose> {
 }
 
 export default connectDB;
-

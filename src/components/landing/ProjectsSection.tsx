@@ -1,9 +1,11 @@
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, FolderKanban } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { Badge } from '@/components/ui/Badge';
 import { getPublicProjects } from '@/lib/queries';
+import { isNextOptimizableImage } from '@/lib/service-icons';
 
 export async function ProjectsSection() {
   const projects = (await getPublicProjects()).slice(0, 6);
@@ -44,12 +46,22 @@ export async function ProjectsSection() {
               className="bg-[#f8f8f9] border border-zinc-200/70 rounded-3xl p-4 flex flex-col justify-between gap-6 hover:shadow-lg transition-all duration-300 group"
             >
               {/* Image Thumbnail Header */}
-              <div className="w-full h-56 rounded-2xl overflow-hidden bg-[#01163B]/10">
-                <img
-                  src={project.imageUrl}
-                  alt={project.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
+              <div className="relative w-full h-56 rounded-2xl overflow-hidden bg-gradient-to-br from-[#01163B] via-[#092b6d] to-blue-700">
+                {project.imageUrl ? (
+                  <Image
+                    src={project.imageUrl}
+                    alt={project.title}
+                    fill
+                    loading="lazy"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    unoptimized={!isNextOptimizableImage(project.imageUrl)}
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center text-blue-200">
+                    <FolderKanban className="w-10 h-10" aria-hidden="true" />
+                  </div>
+                )}
               </div>
 
               {/* Details & Tags */}

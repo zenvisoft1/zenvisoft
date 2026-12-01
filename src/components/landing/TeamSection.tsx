@@ -1,9 +1,11 @@
 import React from 'react';
-import { Mail } from 'lucide-react';
+import Image from 'next/image';
+import { Mail, Users } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { Badge } from '@/components/ui/Badge';
 import { FacebookIcon, LinkedinIcon } from '@/components/ui/SocialIcons';
 import { getPublicTeamMembers } from '@/lib/queries';
+import { isNextOptimizableImage } from '@/lib/service-icons';
 
 export async function TeamSection() {
   const members = await getPublicTeamMembers();
@@ -31,14 +33,24 @@ export async function TeamSection() {
           {members.map((member) => (
             <div
               key={member.id}
-              className="relative h-[440px] rounded-3xl overflow-hidden shadow-sm border border-zinc-200/60 group"
+              className="relative h-[440px] rounded-3xl overflow-hidden shadow-sm border border-zinc-200/60 group bg-gradient-to-br from-[#01163B] via-[#092b6d] to-blue-700"
             >
               {/* Background Full Photo */}
-              <img
-                src={member.imageUrl}
-                alt={member.name}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
+              {member.imageUrl ? (
+                <Image
+                  src={member.imageUrl}
+                  alt={member.name}
+                  fill
+                  loading="lazy"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  unoptimized={!isNextOptimizableImage(member.imageUrl)}
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center text-blue-200/50">
+                  <Users className="w-16 h-16" aria-hidden="true" />
+                </div>
+              )}
 
               {/* Dark Gradient Overlay & Bottom Info */}
               <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/30 to-transparent flex flex-col justify-end p-6">

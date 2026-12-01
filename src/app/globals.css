@@ -13,6 +13,15 @@
   --color-brand-800: #010e24;
   --color-brand-900: #01163B;
   --color-brand-950: #000c22;
+
+  /* Zenvisoft Dark Console Tokens */
+  --color-console-bg: #020817;
+  --color-console-surface: #050f24;
+  --color-console-card: #081530;
+  --color-console-card-hover: #0c1d40;
+  --color-console-border: #14264a;
+  --color-console-accent-from: #1d4ed8;
+  --color-console-accent-to: #2563eb;
 }
 
 :root {

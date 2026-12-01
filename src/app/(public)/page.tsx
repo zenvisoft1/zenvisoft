@@ -40,7 +40,7 @@ export default function LandingPage() {
       <TeamSection />
 
       {/* 8. Open Careers Section */}
-      <CareersSection />
+      {/* <CareersSection /> */}
 
       {/* 9. Contact Inquiry Form Section */}
       <ContactSection />
