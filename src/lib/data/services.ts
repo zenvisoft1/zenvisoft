@@ -150,7 +150,7 @@ export const getPublishedServices = cache(
       return docs.map((d) => serializeServiceDoc(d));
     } catch (error) {
       console.warn(
-        '[getPublishedServices]: Falling back to empty list.',
+        '[getPublishedServices]: Falling back to empty list. (Error: )',
         error instanceof Error ? error.message : 'Unknown error'
       );
       return [];
