@@ -83,7 +83,7 @@ export async function TeamSection() {
                     <LinkedinIcon className="w-4 h-4" />
                   </a>
                   <a
-                    href={member.email ? `mailto:${member.email}` : 'mailto:hello@zenvisoft.com'}
+                    href={member.email ? `mailto:${member.email}` : 'mailto:inbox@zenvisoft.io '}
                     className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center hover:bg-[#01163B] transition-colors"
                     aria-label={`Email ${member.name}`}
                   >

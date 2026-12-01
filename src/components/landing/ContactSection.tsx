@@ -22,11 +22,11 @@ export async function ContactSection({
   const serviceOptions =
     publishedServices.length > 0
       ? [
-          ...publishedServices
-            .map((s) => s.title)
-            .filter((title) => title && title !== OTHER_SERVICE_OPTION),
-          OTHER_SERVICE_OPTION,
-        ]
+        ...publishedServices
+          .map((s) => s.title)
+          .filter((title) => title && title !== OTHER_SERVICE_OPTION),
+        OTHER_SERVICE_OPTION,
+      ]
       : undefined;
 
   const normalizedSlug = selectedServiceSlug?.trim().toLowerCase();
@@ -60,7 +60,7 @@ export async function ContactSection({
                     Email us
                   </span>
                   <p className="text-sm font-bold text-zinc-900">
-                    hello@zenvisoft.com
+                    inbox@zenvisoft.io
                   </p>
                 </div>
               </div>

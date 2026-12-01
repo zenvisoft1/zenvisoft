@@ -68,7 +68,7 @@ const SiteSettingsSchema = new Schema<ISiteSettingsDocument>(
       default: 'Ship production-grade SaaS and AI products in weeks, not quarters.',
       trim: true,
     },
-    email: { type: String, default: 'hello@zenvisoft.com', trim: true },
+    email: { type: String, default: 'inbox@zenvisoft.io ', trim: true },
     whatsappNumber: { type: String, default: '8801571320243', trim: true },
     address: { type: String, default: '', trim: true },
     socials: { type: SiteSocialsSchema, default: () => ({}) },

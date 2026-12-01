@@ -184,7 +184,7 @@ export async function submitContactAction(
     return {
       success: false,
       message:
-        'Something went wrong while submitting your inquiry. Please try again or email hello@zenvisoft.com.',
+        'Something went wrong while submitting your inquiry. Please try again or email inbox@zenvisoft.io .',
       values: submittedValues,
     };
   }
