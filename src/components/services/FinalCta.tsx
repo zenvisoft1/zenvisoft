@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { WhatsappIcon } from '@/components/ui/SocialIcons';
+import { getPublicSettings } from '@/lib/data/settings';
 import { getWhatsAppLink } from '@/lib/whatsapp';
 import { Reveal } from './Reveal';
 
@@ -14,14 +15,15 @@ export interface FinalCtaProps {
   whatsAppMessage?: string;
 }
 
-export function FinalCta({
+export async function FinalCta({
   title,
   subtitle,
   buttonLabel,
   contactHref = '/contact',
   whatsAppMessage,
 }: FinalCtaProps) {
-  const whatsAppUrl = getWhatsAppLink(whatsAppMessage);
+  const settings = await getPublicSettings();
+  const whatsAppUrl = getWhatsAppLink(whatsAppMessage, settings.whatsappNumber);
 
   return (
     <section className="py-16 sm:py-20 bg-white">
@@ -58,7 +60,7 @@ export function FinalCta({
                   href={whatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Chat with Zenvisoft on WhatsApp (opens in a new tab)"
+                  aria-label={`Chat with ${settings.companyName} on WhatsApp (opens in a new tab)`}
                   className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full border border-white/25 bg-white/10 hover:bg-white/15 text-white text-sm font-semibold backdrop-blur-xs transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#01163B]"
                 >
                   <WhatsappIcon className="w-4 h-4 shrink-0" />
@@ -72,4 +74,3 @@ export function FinalCta({
     </section>
   );
 }
-

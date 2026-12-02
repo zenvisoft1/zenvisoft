@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, ChevronDown, X } from 'lucide-react';
@@ -10,9 +11,13 @@ import {
   type MainNavItem,
   type NavServiceItem,
 } from '@/data/navigation';
-import { resolveServiceIcon } from '@/lib/service-icons';
+import {
+  isNextOptimizableImage,
+  resolveServiceIcon,
+} from '@/lib/service-icons';
 import { cn } from '@/lib/utils';
 import { getWhatsAppLink } from '@/lib/whatsapp';
+import { useSiteSettings } from '@/providers/SettingsProvider';
 import { isRouteActive } from './NavLink';
 
 export interface MobileMenuProps {
@@ -30,8 +35,12 @@ export function MobileMenu({
   navItems = MAIN_NAV_ITEMS,
   serviceItems = FALLBACK_NAV_SERVICES,
   ctaLabel = 'Book a Free Call',
-  ctaHref = getWhatsAppLink(),
+  ctaHref,
 }: MobileMenuProps) {
+  const settings = useSiteSettings();
+  const resolvedCtaHref =
+    ctaHref ?? getWhatsAppLink(undefined, settings.whatsappNumber);
+
   const [servicesExpanded, setServicesExpanded] = useState(false);
   const pathname = usePathname();
   const isContactActive = pathname === '/contact';
@@ -57,6 +66,9 @@ export function MobileMenu({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
+
+  const isDefaultBrandName =
+    settings.companyName.trim().toLowerCase() === 'zenvisoft';
 
   return (
     <div
@@ -93,14 +105,39 @@ export function MobileMenu({
             href="/"
             onClick={onClose}
             tabIndex={isOpen ? 0 : -1}
+            aria-label={`${settings.companyName} Home`}
             className="flex flex-col items-start gap-0 select-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
           >
-            <div className="text-xl font-black tracking-tight text-[#01163B] flex items-center">
-              Zenvi<span className="text-blue-600">soft</span>
-            </div>
-            <span className="text-[8px] font-bold tracking-[0.25em] text-zinc-400 uppercase -mt-1">
-              SOFTWARE COMPANY
-            </span>
+            {settings.logoUrl ? (
+              <div className="relative h-8 w-32 flex items-center">
+                <Image
+                  src={settings.logoUrl}
+                  alt={settings.companyName}
+                  width={128}
+                  height={32}
+                  sizes="128px"
+                  unoptimized={!isNextOptimizableImage(settings.logoUrl)}
+                  className="h-8 w-auto max-w-[128px] object-contain object-left"
+                />
+              </div>
+            ) : (
+              <>
+                <div className="text-xl font-black tracking-tight text-[#01163B] flex items-center">
+                  {isDefaultBrandName ? (
+                    <>
+                      Zenvi<span className="text-blue-600">soft</span>
+                    </>
+                  ) : (
+                    <span>{settings.companyName}</span>
+                  )}
+                </div>
+                {settings.tagline && (
+                  <span className="text-[8px] font-bold tracking-[0.25em] text-zinc-400 uppercase -mt-1">
+                    {settings.tagline}
+                  </span>
+                )}
+              </>
+            )}
           </Link>
 
           <button
@@ -238,10 +275,10 @@ export function MobileMenu({
           </Link>
 
           <a
-            href={ctaHref}
+            href={resolvedCtaHref}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Chat with Zenvisoft on WhatsApp (opens in a new tab)"
+            aria-label={`Chat with ${settings.companyName} on WhatsApp (opens in a new tab)`}
             tabIndex={isOpen ? 0 : -1}
             onClick={onClose}
             className="w-full h-12 px-6 rounded-full bg-gradient-to-r from-[#01163B] via-[#092b6d] to-[#01163B] text-white text-[15px] font-medium inline-flex items-center justify-center gap-2 shadow-md shadow-[#01163B]/20 hover:shadow-lg hover:shadow-[#01163B]/30 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"

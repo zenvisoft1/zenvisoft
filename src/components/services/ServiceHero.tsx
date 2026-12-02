@@ -5,6 +5,7 @@ import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { WhatsappIcon } from '@/components/ui/SocialIcons';
 import type { PublicServiceDTO } from '@/lib/data/services';
+import { getPublicSettings } from '@/lib/data/settings';
 import {
   isNextOptimizableImage,
   resolveServiceIcon,
@@ -15,7 +16,8 @@ export interface ServiceHeroProps {
   service: PublicServiceDTO;
 }
 
-export function ServiceHero({ service }: ServiceHeroProps) {
+export async function ServiceHero({ service }: ServiceHeroProps) {
+  const settings = await getPublicSettings();
   const Icon = resolveServiceIcon(service.icon);
   const heading = service.hero.title || service.title;
   const subtitle = service.hero.subtitle || service.shortDescription;
@@ -24,7 +26,8 @@ export function ServiceHero({ service }: ServiceHeroProps) {
   const clientsSatisfiedText = service.hero.clientsSatisfiedText?.trim();
 
   const whatsAppHref = getWhatsAppLink(
-    `Hello Zenvisoft team, I'd like to discuss ${service.title} and book a free call.`
+    `Hello ${settings.companyName} team, I'd like to discuss ${service.title} and book a free call.`,
+    settings.whatsappNumber
   );
 
   return (
@@ -103,7 +106,7 @@ export function ServiceHero({ service }: ServiceHeroProps) {
                       <Icon className="w-10 h-10" aria-hidden="true" />
                     </div>
                     <span className="text-xs font-semibold uppercase tracking-widest text-blue-200/80">
-                      Zenvisoft Engineering
+                      {settings.companyName} Engineering
                     </span>
                   </div>
                 )}
@@ -115,4 +118,3 @@ export function ServiceHero({ service }: ServiceHeroProps) {
     </section>
   );
 }
-

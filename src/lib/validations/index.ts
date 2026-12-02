@@ -6,5 +6,5 @@ export * from './team';
 export * from './review';
 export * from './quotation';
 export * from './message';
-export * from './site-settings';
+export * from './settings';
 

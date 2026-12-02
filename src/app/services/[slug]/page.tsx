@@ -14,6 +14,7 @@ import {
   getRelatedServices,
   getServiceBySlug,
 } from '@/lib/data/services';
+import { getPublicSettings } from '@/lib/data/settings';
 
 interface ServiceDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -30,31 +31,35 @@ export async function generateMetadata({
   params,
 }: ServiceDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const service = await getServiceBySlug(slug);
+  const [service, settings] = await Promise.all([
+    getServiceBySlug(slug),
+    getPublicSettings(),
+  ]);
 
   if (!service) {
     return {
-      title: 'Service Not Found | Zenvisoft',
+      title: 'Service Not Found',
     };
   }
 
   const siteUrl = getSiteUrl();
   const canonicalUrl = `${siteUrl}/services/${service.slug}`;
-  const metaTitle = service.seo.title || `${service.title} | Zenvisoft`;
+  const customSeoTitle = service.seo.title?.trim();
   const metaDescription = service.seo.description || service.shortDescription;
-  const ogImage = service.hero.image.url || service.cardImage.url;
+  const ogImage =
+    service.hero.image.url || service.cardImage.url || settings.ogImageUrl;
 
   return {
-    title: metaTitle,
+    title: customSeoTitle ? { absolute: customSeoTitle } : service.title,
     description: metaDescription,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: metaTitle,
+      title: customSeoTitle || `${service.title} | ${settings.companyName}`,
       description: metaDescription,
       url: canonicalUrl,
-      siteName: 'Zenvisoft',
+      siteName: settings.companyName,
       type: 'website',
       ...(ogImage ? { images: [{ url: ogImage, alt: service.title }] } : {}),
     },
@@ -65,7 +70,10 @@ export default async function ServiceDetailPage({
   params,
 }: ServiceDetailPageProps) {
   const { slug } = await params;
-  const service = await getServiceBySlug(slug);
+  const [service, settings] = await Promise.all([
+    getServiceBySlug(slug),
+    getPublicSettings(),
+  ]);
 
   if (!service) {
     notFound();
@@ -84,7 +92,7 @@ export default async function ServiceDetailPage({
     url: canonicalUrl,
     provider: {
       '@type': 'Organization',
-      name: 'Zenvisoft',
+      name: settings.companyName,
       url: siteUrl,
     },
     ...(primaryImage ? { image: primaryImage } : {}),
@@ -109,10 +117,9 @@ export default async function ServiceDetailPage({
         subtitle={service.cta.subtitle}
         buttonLabel={service.cta.buttonLabel}
         contactHref={`/contact?service=${encodeURIComponent(service.slug)}`}
-        whatsAppMessage={`Hello Zenvisoft team, I'd like to discuss ${service.title} and get a free estimate.`}
+        whatsAppMessage={`Hello ${settings.companyName} team, I'd like to discuss ${service.title} and get a free estimate.`}
       />
       <RelatedServices services={relatedServices} />
     </div>
   );
 }
-

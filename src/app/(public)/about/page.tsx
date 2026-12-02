@@ -4,7 +4,7 @@ import { InsightsSection } from '@/components/landing/InsightsSection';
 import { TeamSection } from '@/components/team/TeamSection';
 
 export const metadata = {
-  title: 'About Us | Zenvisoft',
+  title: 'About Us',
   description:
     'Learn about Zenvisoft engineering standards, product philosophy, and the senior team behind our software.',
 };

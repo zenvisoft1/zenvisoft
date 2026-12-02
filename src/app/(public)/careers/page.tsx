@@ -3,7 +3,7 @@ import { CareersSection } from '@/components/landing/CareersSection';
 import { ContactSection } from '@/components/landing/ContactSection';
 
 export const metadata = {
-  title: 'Careers | Zenvisoft',
+  title: 'Careers',
 };
 
 export default function CareersPage() {

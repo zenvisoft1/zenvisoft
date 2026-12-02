@@ -15,16 +15,15 @@ const PAGE_DESCRIPTION =
   'Meet the senior engineers, architects, and product designers behind Zenvisoft.';
 
 export const metadata: Metadata = {
-  title: 'Our Team | Zenvisoft',
+  title: 'Our Team',
   description: PAGE_DESCRIPTION,
   alternates: {
     canonical: `${siteUrl}/team`,
   },
   openGraph: {
-    title: 'Our Team | Zenvisoft',
+    title: 'Our Team',
     description: PAGE_DESCRIPTION,
     url: `${siteUrl}/team`,
-    siteName: 'Zenvisoft',
     type: 'website',
   },
 };

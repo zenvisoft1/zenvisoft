@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/Button';
 import { WhatsappIcon } from '@/components/ui/SocialIcons';
 import { cn } from '@/lib/utils';
 import { getWhatsAppLink } from '@/lib/whatsapp';
+import { useSiteSettings } from '@/providers/SettingsProvider';
 
 const INITIAL_STATE: QuotationSubmissionState = {
   success: false,
@@ -133,6 +134,7 @@ export function ContactForm({
   initialService = '',
   initialFormToken = '',
 }: ContactFormProps = {}) {
+  const { whatsappNumber, companyName } = useSiteSettings();
   const [state, formAction, isPending] = useActionState(
     submitQuotation,
     INITIAL_STATE
@@ -195,10 +197,10 @@ export function ContactForm({
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2 w-full sm:w-auto">
           <a
-            href={getWhatsAppLink()}
+            href={getWhatsAppLink(undefined, whatsappNumber)}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Chat with Zenvisoft on WhatsApp (opens in a new tab)"
+            aria-label={`Chat with ${companyName} on WhatsApp (opens in a new tab)`}
             className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-full bg-gradient-to-r from-[#01163B] via-[#092b6d] to-[#01163B] text-white text-sm font-semibold shadow-md shadow-[#01163B]/20 hover:shadow-lg transition-all w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
           >
             <WhatsappIcon className="w-4 h-4 shrink-0" />

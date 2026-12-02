@@ -1,8 +1,16 @@
 import React from 'react';
 import Image from 'next/image';
+import {
+  CheckCircle2,
+  Code2,
+  GitBranch,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
+  Zap,
+} from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { Badge } from '@/components/ui/Badge';
-import { CheckCircle2, Sparkles, TrendingUp, Zap } from 'lucide-react';
 
 export function InsightsSection() {
   return (
@@ -65,8 +73,12 @@ export function InsightsSection() {
                     <Zap className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-zinc-900">99.9% Uptime Guarantee</h4>
-                    <p className="text-xs text-zinc-500">Battle-tested cloud deployments</p>
+                    <h4 className="text-sm font-bold text-zinc-900">
+                      Resilient Cloud Architecture
+                    </h4>
+                    <p className="text-xs text-zinc-500">
+                      Automated CI/CD &amp; observability
+                    </p>
                   </div>
                 </div>
               </div>
@@ -91,8 +103,12 @@ export function InsightsSection() {
                     <TrendingUp className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-zinc-900">Fast Time-To-Market</h4>
-                    <p className="text-xs text-zinc-500">Average 4 to 8 week MVP delivery</p>
+                    <h4 className="text-sm font-bold text-zinc-900">
+                      Iterative Delivery Cadence
+                    </h4>
+                    <p className="text-xs text-zinc-500">
+                      Weekly sprint milestones &amp; live demos
+                    </p>
                   </div>
                 </div>
               </div>
@@ -114,17 +130,32 @@ export function InsightsSection() {
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
-                <div className="p-4 rounded-2xl bg-white border border-zinc-200/80">
-                  <span className="text-xl sm:text-2xl font-extrabold text-[#01163B] font-mono">40+</span>
-                  <p className="text-xs text-zinc-500 mt-1 font-medium">Products launched</p>
+                <div className="p-4 rounded-2xl bg-white border border-zinc-200/80 flex flex-col gap-2">
+                  <Code2 className="w-5 h-5 text-[#01163B]" aria-hidden="true" />
+                  <p className="text-xs font-bold text-zinc-900">
+                    Direct Senior Access
+                  </p>
+                  <p className="text-xs text-zinc-500 leading-snug">
+                    Work directly with principal engineers
+                  </p>
                 </div>
-                <div className="p-4 rounded-2xl bg-white border border-zinc-200/80">
-                  <span className="text-xl sm:text-2xl font-extrabold text-[#01163B] font-mono">99.9%</span>
-                  <p className="text-xs text-zinc-500 mt-1 font-medium">Average uptime</p>
+                <div className="p-4 rounded-2xl bg-white border border-zinc-200/80 flex flex-col gap-2">
+                  <GitBranch className="w-5 h-5 text-[#01163B]" aria-hidden="true" />
+                  <p className="text-xs font-bold text-zinc-900">
+                    Weekly Sprint Demos
+                  </p>
+                  <p className="text-xs text-zinc-500 leading-snug">
+                    Shared Git repos &amp; staging previews
+                  </p>
                 </div>
-                <div className="p-4 rounded-2xl bg-white border border-zinc-200/80">
-                  <span className="text-xl sm:text-2xl font-extrabold text-[#01163B] font-mono">4–8 wks</span>
-                  <p className="text-xs text-zinc-500 mt-1 font-medium">Average delivery</p>
+                <div className="p-4 rounded-2xl bg-white border border-zinc-200/80 flex flex-col gap-2">
+                  <ShieldCheck className="w-5 h-5 text-[#01163B]" aria-hidden="true" />
+                  <p className="text-xs font-bold text-zinc-900">
+                    Full IP Ownership
+                  </p>
+                  <p className="text-xs text-zinc-500 leading-snug">
+                    100% source code &amp; infra handoff
+                  </p>
                 </div>
               </div>
             </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, ChevronDown, Menu } from 'lucide-react';
@@ -10,8 +11,10 @@ import {
   type MainNavItem,
   type NavServiceItem,
 } from '@/data/navigation';
+import { isNextOptimizableImage } from '@/lib/service-icons';
 import { cn } from '@/lib/utils';
 import { getWhatsAppLink } from '@/lib/whatsapp';
+import { useSiteSettings } from '@/providers/SettingsProvider';
 import { MegaMenu } from './MegaMenu';
 import { MobileMenu } from './MobileMenu';
 import { isRouteActive, NavLink } from './NavLink';
@@ -30,9 +33,13 @@ export function Navbar({
   navItems = MAIN_NAV_ITEMS,
   serviceItems = FALLBACK_NAV_SERVICES,
   ctaLabel = 'Book a Free Call',
-  ctaHref = getWhatsAppLink(),
+  ctaHref,
   className,
 }: NavbarProps) {
+  const settings = useSiteSettings();
+  const resolvedCtaHref =
+    ctaHref ?? getWhatsAppLink(undefined, settings.whatsappNumber);
+
   const [isScrolled, setIsScrolled] = useState(false);
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -109,6 +116,9 @@ export function Navbar({
     }
   };
 
+  const isDefaultBrandName =
+    settings.companyName.trim().toLowerCase() === 'zenvisoft';
+
   return (
     <>
       <header
@@ -124,18 +134,43 @@ export function Navbar({
           {/* Left: Brand Logo */}
           <Link
             href="/"
-            aria-label="Zenvisoft Home"
+            aria-label={`${settings.companyName} Home`}
             className="group flex flex-col items-start gap-0 select-none shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
           >
-            <div className="text-2xl font-black tracking-tight text-[#01163B] flex items-center">
-              Zenvi
-              <span className="text-blue-600 group-hover:translate-x-0.5 transition-transform duration-300">
-                soft
-              </span>
-            </div>
-            <span className="text-[9px] font-bold tracking-[0.25em] text-zinc-400 uppercase -mt-1">
-              SOFTWARE COMPANY
-            </span>
+            {settings.logoUrl ? (
+              <div className="relative h-9 w-36 flex items-center">
+                <Image
+                  src={settings.logoUrl}
+                  alt={settings.companyName}
+                  width={144}
+                  height={36}
+                  priority
+                  sizes="144px"
+                  unoptimized={!isNextOptimizableImage(settings.logoUrl)}
+                  className="h-9 w-auto max-w-[144px] object-contain object-left"
+                />
+              </div>
+            ) : (
+              <>
+                <div className="text-2xl font-black tracking-tight text-[#01163B] flex items-center">
+                  {isDefaultBrandName ? (
+                    <>
+                      Zenvi
+                      <span className="text-blue-600 group-hover:translate-x-0.5 transition-transform duration-300">
+                        soft
+                      </span>
+                    </>
+                  ) : (
+                    <span>{settings.companyName}</span>
+                  )}
+                </div>
+                {settings.tagline && (
+                  <span className="text-[9px] font-bold tracking-[0.25em] text-zinc-400 uppercase -mt-1">
+                    {settings.tagline}
+                  </span>
+                )}
+              </>
+            )}
           </Link>
 
           {/* Center: Main Navigation */}
@@ -204,10 +239,10 @@ export function Navbar({
             <NavLink href="/contact">Contact</NavLink>
 
             <a
-              href={ctaHref}
+              href={resolvedCtaHref}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Chat with Zenvisoft on WhatsApp (opens in a new tab)"
+              aria-label={`Chat with ${settings.companyName} on WhatsApp (opens in a new tab)`}
               className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full bg-gradient-to-r from-[#01163B] via-[#092b6d] to-[#01163B] text-white text-sm font-semibold shadow-md shadow-[#01163B]/20 hover:shadow-lg hover:shadow-[#01163B]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
             >
               <span>{ctaLabel}</span>
@@ -238,7 +273,7 @@ export function Navbar({
         navItems={navItems}
         serviceItems={serviceItems}
         ctaLabel={ctaLabel}
-        ctaHref={ctaHref}
+        ctaHref={resolvedCtaHref}
       />
     </>
   );

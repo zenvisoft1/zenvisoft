@@ -6,6 +6,7 @@ import { Container } from '@/components/layout/Container';
 import { FinalCta, Reveal, ServiceCard } from '@/components/services';
 import { WhatsappIcon } from '@/components/ui/SocialIcons';
 import { getPublishedServices } from '@/lib/data/services';
+import { getPublicSettings } from '@/lib/data/settings';
 import { getWhatsAppLink } from '@/lib/whatsapp';
 
 const siteUrl =
@@ -16,24 +17,28 @@ const PAGE_DESCRIPTION =
   'Senior software engineering teams building custom web platforms, mobile apps, SaaS products, AI workflows, and cloud infrastructure.';
 
 export const metadata: Metadata = {
-  title: 'Services | Zenvisoft',
+  title: 'Services',
   description: PAGE_DESCRIPTION,
   alternates: {
     canonical: `${siteUrl}/services`,
   },
   openGraph: {
-    title: 'Services | Zenvisoft',
+    title: 'Services',
     description: PAGE_DESCRIPTION,
     url: `${siteUrl}/services`,
-    siteName: 'Zenvisoft',
     type: 'website',
   },
 };
 
 export default async function ServicesPage() {
-  const services = await getPublishedServices();
+  const [services, settings] = await Promise.all([
+    getPublishedServices(),
+    getPublicSettings(),
+  ]);
+
   const whatsAppUrl = getWhatsAppLink(
-    "Hello Zenvisoft team, I'd like to discuss your engineering services and book a free call."
+    `Hello ${settings.companyName} team, I'd like to discuss your engineering services and book a free call.`,
+    settings.whatsappNumber
   );
 
   return (
@@ -70,7 +75,7 @@ export default async function ServicesPage() {
                 href={whatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Chat with Zenvisoft on WhatsApp (opens in a new tab)"
+                aria-label={`Chat with ${settings.companyName} on WhatsApp (opens in a new tab)`}
                 className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full border border-zinc-300 bg-white hover:border-[#01163B] hover:bg-[#01163B]/[0.03] text-[#01163B] text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
               >
                 <WhatsappIcon className="w-4 h-4 shrink-0" />
@@ -125,4 +130,3 @@ export default async function ServicesPage() {
     </div>
   );
 }
-

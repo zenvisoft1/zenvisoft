@@ -7,7 +7,7 @@ import { QuickMessageForm } from '@/components/shared/QuickMessageForm';
 import { createFormStartToken } from '@/lib/spam-guard';
 
 export const metadata: Metadata = {
-  title: 'Contact | Zenvisoft',
+  title: 'Contact',
   description:
     'Share your idea or requirements and our engineering team will reply within 24 hours.',
 };

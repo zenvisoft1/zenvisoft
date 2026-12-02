@@ -7,6 +7,7 @@ import { TestimonialsSection } from '@/components/reviews/TestimonialsSection';
 import { FinalCta } from '@/components/services/FinalCta';
 import { WhatsappIcon } from '@/components/ui/SocialIcons';
 import { getVisibleReviews } from '@/lib/data/reviews';
+import { getPublicSettings } from '@/lib/data/settings';
 import { getWhatsAppLink } from '@/lib/whatsapp';
 
 const siteUrl =
@@ -17,24 +18,28 @@ const PAGE_DESCRIPTION =
   'Read verified reviews from international founders, CTOs, and product teams who built software with Zenvisoft.';
 
 export const metadata: Metadata = {
-  title: 'Client Reviews | Zenvisoft',
+  title: 'Client Reviews',
   description: PAGE_DESCRIPTION,
   alternates: {
     canonical: `${siteUrl}/reviews`,
   },
   openGraph: {
-    title: 'Client Reviews | Zenvisoft',
+    title: 'Client Reviews',
     description: PAGE_DESCRIPTION,
     url: `${siteUrl}/reviews`,
-    siteName: 'Zenvisoft',
     type: 'website',
   },
 };
 
 export default async function ReviewsPage() {
-  const reviews = await getVisibleReviews();
+  const [reviews, settings] = await Promise.all([
+    getVisibleReviews(),
+    getPublicSettings(),
+  ]);
+
   const whatsAppUrl = getWhatsAppLink(
-    "Hello Zenvisoft team, I'd like to discuss an idea and get a free estimate."
+    `Hello ${settings.companyName} team, I'd like to discuss an idea and get a free estimate.`,
+    settings.whatsappNumber
   );
 
   // Note: Self-serving Review / AggregateRating JSON-LD is intentionally omitted per Google Search guidelines.
@@ -75,7 +80,7 @@ export default async function ReviewsPage() {
                 href={whatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Chat with Zenvisoft on WhatsApp (opens in a new tab)"
+                aria-label={`Chat with ${settings.companyName} on WhatsApp (opens in a new tab)`}
                 className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full border border-zinc-300 bg-white hover:border-[#01163B] hover:bg-[#01163B]/[0.03] text-[#01163B] text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
               >
                 <WhatsappIcon className="w-4 h-4 shrink-0" />
@@ -123,4 +128,3 @@ export default async function ReviewsPage() {
     </div>
   );
 }
-

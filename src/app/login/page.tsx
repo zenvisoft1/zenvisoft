@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { LoginForm } from '@/components/dashboard/LoginForm';
 
 export const metadata: Metadata = {
-  title: 'Admin Console | Zenvisoft',
+  title: 'Admin Console',
   robots: {
     index: false,
     follow: false,

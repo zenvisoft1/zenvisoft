@@ -4,6 +4,7 @@ import {
   type NavServiceItem,
 } from '@/data/navigation';
 import { getPublishedServices } from '@/lib/data/services';
+import { AnnouncementBar } from './AnnouncementBar';
 import { Footer } from './Footer';
 import { Navbar } from './Navbar';
 
@@ -31,10 +32,10 @@ export async function PublicSiteShell({
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-zinc-900 font-sans selection:bg-[#01163B] selection:text-white">
+      <AnnouncementBar />
       <Navbar serviceItems={serviceItems} />
       <main className="flex-1">{children}</main>
       <Footer serviceItems={serviceItems} />
     </div>
   );
 }
-

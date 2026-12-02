@@ -1,6 +1,6 @@
 import React from 'react';
 
-export function GithubIcon({ className = "w-4 h-4" }: { className?: string }) {
+export function GithubIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
     <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path
@@ -12,7 +12,7 @@ export function GithubIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-export function LinkedinIcon({ className = "w-4 h-4" }: { className?: string }) {
+export function LinkedinIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
     <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
@@ -20,7 +20,7 @@ export function LinkedinIcon({ className = "w-4 h-4" }: { className?: string }) 
   );
 }
 
-export function TwitterIcon({ className = "w-4 h-4" }: { className?: string }) {
+export function TwitterIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
     <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -28,7 +28,9 @@ export function TwitterIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-export function FacebookIcon({ className = "w-4 h-4" }: { className?: string }) {
+export const XIcon = TwitterIcon;
+
+export function FacebookIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
     <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path
@@ -40,7 +42,7 @@ export function FacebookIcon({ className = "w-4 h-4" }: { className?: string }) 
   );
 }
 
-export function InstagramIcon({ className = "w-4 h-4" }: { className?: string }) {
+export function InstagramIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
     <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path
@@ -52,11 +54,34 @@ export function InstagramIcon({ className = "w-4 h-4" }: { className?: string })
   );
 }
 
-export function WhatsappIcon({ className = "w-4 h-4" }: { className?: string }) {
+export function YoutubeIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+    </svg>
+  );
+}
+
+export function UpworkIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M18.561 13.158c-1.102 0-2.135-.467-3.074-1.227l.228-1.076.008-.042c.207-1.143.849-3.06 2.839-3.06 1.492 0 2.703 1.212 2.703 2.703-.001 1.489-1.212 2.702-2.704 2.702zm0-8.14c-2.539 0-4.51 1.649-5.31 4.366-1.22-1.834-2.148-4.036-2.687-5.892H7.828v7.112c-.002 1.406-1.141 2.546-2.547 2.548-1.405-.002-2.543-1.143-2.545-2.548V3.492H0v7.112c0 2.914 2.37 5.303 5.281 5.303 2.913 0 5.283-2.389 5.283-5.303v-1.19c.529 1.107 1.182 2.229 1.974 3.221l-1.673 7.873h2.797l1.213-5.71c1.063.679 2.285 1.109 3.686 1.109 3 0 5.439-2.452 5.439-5.45 0-3-2.439-5.439-5.439-5.439z" />
+    </svg>
+  );
+}
+
+export function FiverrIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M23.004 15.588a.995.995 0 1 0 .002-1.99.995.995 0 0 0-.002 1.99zm-.996-3.705h-.85c-.546 0-.84.41-.84 1.092v2.466h-1.61v-3.558h-.684c-.547 0-.84.41-.84 1.092v2.466h-1.61v-4.874h1.61v.74c.264-.574.626-.74 1.163-.74h1.972v.74c.264-.574.625-.74 1.162-.74h.527v1.316zm-6.786 1.501h-3.359c.088.546.43.858 1.006.858.43 0 .732-.175.83-.487l1.425.4c-.351.848-1.22 1.364-2.255 1.364-1.748 0-2.549-1.355-2.549-2.515 0-1.14.703-2.505 2.45-2.505 1.856 0 2.471 1.384 2.452 2.885zm-1.56-1.023c-.04-.487-.342-.858-.889-.858-.546 0-.859.351-.937.858h1.826zm-4.294 3.48h-1.64l-1.737-4.874h1.659l.937 3.06.928-3.06h1.59l-1.737 4.874zm-5.212 0H2.547v-3.558H1.57v3.558H0v-4.874h1.57v-.302c0-1.306.84-2.057 2.138-2.057h1.074v1.316h-.84c-.488 0-.771.224-.771.741v.302h2.606v4.874h-1.62zm-.81-5.635a.985.985 0 1 1 0-1.97.985.985 0 0 1 0 1.97z" />
+    </svg>
+  );
+}
+
+export function WhatsappIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
     <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.968 0 1.758.459 3.475 1.332 4.988L2 22l5.166-1.355a9.927 9.927 0 0 0 4.861 1.262h.004c5.515 0 9.969-4.453 9.969-9.969A9.91 9.91 0 0 0 19.08 4.92 9.908 9.908 0 0 0 12.031 2zm0 18.225h-.003a8.25 8.25 0 0 1-4.205-1.151l-.301-.179-3.128.821.835-3.049-.197-.313a8.248 8.248 0 0 1-1.268-4.387c0-4.565 3.715-8.28 8.283-8.28a8.227 8.227 0 0 1 5.857 2.427 8.226 8.226 0 0 1 2.424 5.858c0 4.567-3.716 8.253-8.297 8.253zm4.544-6.197c-.249-.125-1.472-.726-1.7-.809-.228-.083-.394-.125-.56.125-.166.249-.643.809-.788.975-.145.166-.291.187-.539.062-.249-.125-1.051-.387-2.002-1.235-.74-.66-1.24-1.476-1.385-1.725-.145-.249-.015-.384.109-.508.112-.112.249-.291.373-.436.125-.145.166-.249.249-.415.083-.166.042-.311-.021-.436-.062-.125-.56-1.349-.768-1.847-.202-.485-.407-.419-.56-.427l-.477-.008c-.166 0-.436.062-.664.311-.228.249-.871.851-.871 2.075s.892 2.407 1.016 2.573c.125.166 1.755 2.679 4.252 3.757.594.256 1.058.409 1.419.524.596.189 1.139.162 1.568.098.478-.071 1.472-.602 1.68-1.183.207-.581.207-1.079.145-1.183-.062-.104-.228-.166-.477-.291z" />
     </svg>
   );
 }
-

@@ -4,7 +4,7 @@ import { ProjectsSection } from '@/components/landing/ProjectsSection';
 import { TestimonialsSection } from '@/components/landing/TestimonialsSection';
 
 export const metadata = {
-  title: 'Case Studies | Zenvisoft',
+  title: 'Case Studies',
 };
 
 export default function ProjectsPage() {

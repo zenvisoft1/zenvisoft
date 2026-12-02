@@ -5,15 +5,9 @@ import { ProcessSection } from '@/components/landing/ProcessSection';
 import { ProjectsSection } from '@/components/landing/ProjectsSection';
 import { TestimonialsSection } from '@/components/landing/TestimonialsSection';
 import { TeamSection } from '@/components/landing/TeamSection';
-import { CareersSection } from '@/components/landing/CareersSection';
 import { InsightsSection } from '@/components/landing/InsightsSection';
 import { ContactSection } from '@/components/landing/ContactSection';
 import { CTASection } from '@/components/landing/CTASection';
-
-export const metadata = {
-  title: 'Zenvisoft - Software Engineering & Digital Product Agency',
-  description: 'We build high-performing web platforms, mobile apps, AI solutions, and cloud architectures for ambitious startups and market leaders.',
-};
 
 export default function LandingPage() {
   return (
@@ -39,13 +33,10 @@ export default function LandingPage() {
       {/* 7. Team Section */}
       <TeamSection />
 
-      {/* 8. Open Careers Section */}
-      {/* <CareersSection /> */}
-
-      {/* 9. Contact Inquiry Form Section */}
+      {/* 8. Contact Inquiry Form Section */}
       <ContactSection />
 
-      {/* 10. Bottom Call-To-Action Banner */}
+      {/* 9. Bottom Call-To-Action Banner */}
       <CTASection />
     </div>
   );

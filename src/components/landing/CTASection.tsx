@@ -1,10 +1,14 @@
 import React from 'react';
+import { ArrowUpRight, Sparkles } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { Button } from '@/components/ui/Button';
-import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { getPublicSettings } from '@/lib/data/settings';
 import { getWhatsAppLink } from '@/lib/whatsapp';
 
-export function CTASection() {
+export async function CTASection() {
+  const settings = await getPublicSettings();
+  const whatsAppUrl = getWhatsAppLink(undefined, settings.whatsappNumber);
+
   return (
     <section className="py-20 relative overflow-hidden bg-zinc-950 text-white">
       {/* Glow Effects */}
@@ -22,7 +26,7 @@ export function CTASection() {
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
               Have an idea?{' '}
               <span className="bg-gradient-to-r from-blue-300 via-sky-200 to-blue-300 bg-clip-text text-transparent">
-                Let's turn it into a product.
+                Let&apos;s turn it into a product.
               </span>
             </h2>
             <p className="text-sm md:text-base text-zinc-400 leading-relaxed">
@@ -32,10 +36,10 @@ export function CTASection() {
 
           <div className="relative z-10 shrink-0">
             <Button
-              href={getWhatsAppLink()}
+              href={whatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Chat with Zenvisoft on WhatsApp (opens in a new tab)"
+              aria-label={`Chat with ${settings.companyName} on WhatsApp (opens in a new tab)`}
               size="lg"
               variant="gradient"
               className="shadow-xl shadow-[#01163B]/50"
