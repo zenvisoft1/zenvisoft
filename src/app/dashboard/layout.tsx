@@ -2,6 +2,10 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { DashboardShell } from '@/components/dashboard';
 import { requireAdmin } from '@/lib/auth';
+import {
+  countNewQuotations,
+  countUnreadMessages,
+} from '@/lib/data/inbox';
 
 export const metadata: Metadata = {
   title: {
@@ -22,7 +26,20 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const admin = await requireAdmin();
+  const [quotationsBadge, messagesBadge] = await Promise.all([
+    countNewQuotations(),
+    countUnreadMessages(),
+  ]);
 
-  return <DashboardShell admin={admin}>{children}</DashboardShell>;
+  return (
+    <DashboardShell
+      admin={admin}
+      badges={{
+        quotations: quotationsBadge,
+        messages: messagesBadge,
+      }}
+    >
+      {children}
+    </DashboardShell>
+  );
 }
-

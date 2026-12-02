@@ -85,7 +85,23 @@ export function resolveConsolePageTitle(pathname: string): string {
   return 'Console';
 }
 
-export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+export interface SidebarBadgeCounts {
+  quotations?: number;
+  messages?: number;
+}
+
+function formatBadgeCount(count?: number): string | null {
+  if (!count || count <= 0) return null;
+  return count > 99 ? '99+' : String(count);
+}
+
+export function SidebarNav({
+  onNavigate,
+  badges,
+}: {
+  onNavigate?: () => void;
+  badges?: SidebarBadgeCounts;
+}) {
   const pathname = usePathname();
 
   return (
@@ -102,6 +118,13 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
               ? pathname === item.href
               : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
+            const badgeLabel =
+              item.href === '/dashboard/quotations'
+                ? formatBadgeCount(badges?.quotations)
+                : item.href === '/dashboard/messages'
+                  ? formatBadgeCount(badges?.messages)
+                  : null;
+
             return (
               <Link
                 key={item.href}
@@ -109,22 +132,37 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                 onClick={onNavigate}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400',
+                  'group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400',
                   active
                     ? 'bg-gradient-to-r from-[#1d4ed8] to-[#2563eb] text-white font-semibold shadow-lg shadow-blue-600/30'
                     : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
                 )}
               >
-                <Icon
-                  className={cn(
-                    'w-4 h-4 shrink-0 transition-colors',
-                    active
-                      ? 'text-white'
-                      : 'text-slate-500 group-hover:text-blue-400'
-                  )}
-                  aria-hidden="true"
-                />
-                <span>{item.label}</span>
+                <span className="flex items-center gap-3 min-w-0">
+                  <Icon
+                    className={cn(
+                      'w-4 h-4 shrink-0 transition-colors',
+                      active
+                        ? 'text-white'
+                        : 'text-slate-500 group-hover:text-blue-400'
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{item.label}</span>
+                </span>
+
+                {badgeLabel && (
+                  <span
+                    className={cn(
+                      'px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums shrink-0',
+                      active
+                        ? 'bg-white text-[#1d4ed8]'
+                        : 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
+                    )}
+                  >
+                    {badgeLabel}
+                  </span>
+                )}
               </Link>
             );
           })}

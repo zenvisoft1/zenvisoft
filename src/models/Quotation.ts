@@ -55,8 +55,10 @@ const QuotationSchema = new Schema<IQuotationDocument>(
   { timestamps: true }
 );
 
+QuotationSchema.index({ createdAt: -1 });
 QuotationSchema.index({ status: 1, createdAt: -1 });
 QuotationSchema.index({ isArchived: 1, createdAt: -1 });
+QuotationSchema.index({ isArchived: 1, service: 1, createdAt: -1 });
 QuotationSchema.index({ isRead: 1, isArchived: 1 });
 QuotationSchema.index({ status: 1, isArchived: 1, createdAt: -1 });
 QuotationSchema.index(

@@ -7,7 +7,11 @@ import { LogOut, Menu, X } from 'lucide-react';
 import { logoutAction } from '@/app/actions/auth';
 import type { AuthenticatedAdmin } from '@/lib/auth';
 import { cn } from '@/lib/utils';
-import { resolveConsolePageTitle, SidebarNav } from './SidebarNav';
+import {
+  resolveConsolePageTitle,
+  SidebarNav,
+  type SidebarBadgeCounts,
+} from './SidebarNav';
 import { StatusBadge } from './StatusBadge';
 
 function BrandHeader({ onClose }: { onClose?: () => void }) {
@@ -42,9 +46,11 @@ function BrandHeader({ onClose }: { onClose?: () => void }) {
 
 export function DashboardShell({
   admin,
+  badges,
   children,
 }: {
   admin: AuthenticatedAdmin;
+  badges?: SidebarBadgeCounts;
   children: React.ReactNode;
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -84,7 +90,7 @@ export function DashboardShell({
       {/* Desktop Fixed-Width Sidebar */}
       <aside className="hidden lg:flex lg:w-68 shrink-0 flex-col border-r border-console-border bg-console-surface sticky top-0 h-screen">
         <BrandHeader />
-        <SidebarNav />
+        <SidebarNav badges={badges} />
       </aside>
 
       {/* Mobile Slide-In Sidebar Drawer */}
@@ -114,7 +120,10 @@ export function DashboardShell({
           )}
         >
           <BrandHeader onClose={() => setDrawerOpen(false)} />
-          <SidebarNav onNavigate={() => setDrawerOpen(false)} />
+          <SidebarNav
+            badges={badges}
+            onNavigate={() => setDrawerOpen(false)}
+          />
         </aside>
       </div>
 
