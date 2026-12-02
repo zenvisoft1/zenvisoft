@@ -1,12 +1,21 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { Resend } from 'resend';
-import { z } from 'zod';
 import { connectDB } from '@/lib/db';
-import { Contact } from '@/models/Contact';
+import { sendNewQuotationEmail } from '@/lib/email';
+import {
+  checkIpSubmissionRateLimit,
+  computeDuplicateFingerprint,
+  getRequestClientIp,
+  isRecentDuplicateInMemory,
+  markRecentSubmissionFingerprint,
+  recordIpSubmission,
+  verifyFormStartToken,
+} from '@/lib/spam-guard';
+import { publicQuotationSubmissionSchema } from '@/lib/validations/quotation';
+import { Quotation } from '@/models/Quotation';
 
-export interface ContactFormValues {
+export interface QuotationFormValues {
   fullName: string;
   email: string;
   company: string;
@@ -17,175 +26,184 @@ export interface ContactFormValues {
   details: string;
 }
 
-export interface ContactActionResult {
+export interface QuotationSubmissionState {
   success: boolean;
   message: string;
-  errors?: Partial<Record<keyof ContactFormValues, string[]>>;
-  values?: ContactFormValues;
+  fieldErrors?: Partial<Record<keyof QuotationFormValues, string[]>>;
+  values?: QuotationFormValues;
 }
 
-const contactSchema = z.object({
-  fullName: z
-    .string()
-    .trim()
-    .min(2, 'Please enter your full name')
-    .max(120, 'Please enter your full name'),
-  email: z
-    .string()
-    .trim()
-    .min(1, 'Please enter a valid email address')
-    .email('Please enter a valid email address')
-    .max(160, 'Please enter a valid email address'),
-  company: z.string().trim().max(140, 'Company name is too long').optional(),
-  phone: z.string().trim().max(50, 'Phone number is too long').optional(),
-  service: z
-    .string()
-    .trim()
-    .min(1, 'Please select a service')
-    .max(160, 'Please select a service'),
-  budget: z.string().trim().max(80).optional(),
-  timeline: z.string().trim().max(80).optional(),
-  details: z
-    .string()
-    .trim()
-    .min(20, 'Please share a few more details (at least 20 characters)')
-    .max(5000, 'Requirements cannot exceed 5,000 characters'),
-  website: z.string().max(0).optional(), // Hidden honeypot field
-});
+// Backwards-compatible type alias
+export type ContactActionResult = QuotationSubmissionState;
 
-function escapeHtml(input: string): string {
-  return input
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
+const SUCCESS_MESSAGE = 'Thank you! We will reply within 24 hours.';
 
-export async function submitContactAction(
-  _prevState: ContactActionResult,
+export async function submitQuotation(
+  _prevState: QuotationSubmissionState,
   formData: FormData
-): Promise<ContactActionResult> {
+): Promise<QuotationSubmissionState> {
   const honeypot = String(formData.get('website') ?? '').trim();
 
-  const submittedValues: ContactFormValues = {
-    fullName: String(formData.get('fullName') ?? formData.get('name') ?? ''),
+  // (a) Silent honeypot trap — pretend success and save nothing
+  if (honeypot.length > 0) {
+    return {
+      success: true,
+      message: SUCCESS_MESSAGE,
+    };
+  }
+
+  const submittedValues: QuotationFormValues = {
+    fullName: String(formData.get('fullName') ?? ''),
     email: String(formData.get('email') ?? ''),
     company: String(formData.get('company') ?? ''),
     phone: String(formData.get('phone') ?? ''),
     service: String(formData.get('service') ?? ''),
     budget: String(formData.get('budget') ?? ''),
     timeline: String(formData.get('timeline') ?? ''),
-    details: String(formData.get('details') ?? formData.get('message') ?? ''),
+    details: String(formData.get('details') ?? ''),
   };
 
-  try {
-    // 1. Silent honeypot trap for spam bots
-    if (honeypot.length > 0) {
-      return {
-        success: true,
-        message:
-          "Thank you! We've received your inquiry and will respond within 24 hours.",
-      };
+  // (b) Signed form start time check (>= 3 seconds)
+  const tokenCheck = verifyFormStartToken(formData.get('formStartToken'));
+  if (!tokenCheck.ok) {
+    return {
+      success: false,
+      message:
+        tokenCheck.reason === 'too_fast'
+          ? 'Please take a moment to review your details before submitting.'
+          : 'Your form session refreshed. Please click submit once more.',
+      values: submittedValues,
+    };
+  }
+
+  // (c) Per-IP rate limit (3 per 10m and 10 per day; IP is never stored in DB)
+  const clientIp = await getRequestClientIp();
+  const rateCheck = checkIpSubmissionRateLimit(clientIp);
+  if (!rateCheck.allowed) {
+    return {
+      success: false,
+      message:
+        rateCheck.message ||
+        'Too many requests. Please wait a few minutes and try again.',
+      values: submittedValues,
+    };
+  }
+
+  // Validate and strip control characters with Zod
+  const parsed = publicQuotationSubmissionSchema.safeParse(submittedValues);
+  if (!parsed.success) {
+    const fieldErrors: Partial<Record<keyof QuotationFormValues, string[]>> =
+      {};
+    for (const issue of parsed.error.issues) {
+      const key = issue.path[0] as keyof QuotationFormValues | undefined;
+      if (key && key in submittedValues) {
+        if (!fieldErrors[key]) fieldErrors[key] = [];
+        fieldErrors[key]!.push(issue.message);
+      }
     }
 
-    // 2. Validate with Zod
-    const parsed = contactSchema.safeParse({
-      ...submittedValues,
-      website: honeypot,
+    return {
+      success: false,
+      message:
+        parsed.error.issues[0]?.message ||
+        'Please review the highlighted fields and try again.',
+      fieldErrors,
+      values: submittedValues,
+    };
+  }
+
+  const data = parsed.data;
+
+  // (d) 10-minute duplicate check (in-memory + DB)
+  const fingerprint = computeDuplicateFingerprint(data.email, data.details);
+  if (isRecentDuplicateInMemory(fingerprint)) {
+    return {
+      success: false,
+      message:
+        'We already received this request a few moments ago. Our team will reply within 24 hours.',
+      values: submittedValues,
+    };
+  }
+
+  try {
+    await connectDB();
+
+    const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
+    const duplicateInDb = await Quotation.exists({
+      email: data.email,
+      details: data.details,
+      createdAt: { $gte: tenMinutesAgo },
     });
 
-    if (!parsed.success) {
-      const fieldErrors: Partial<Record<keyof ContactFormValues, string[]>> = {};
-      for (const issue of parsed.error.issues) {
-        const key = issue.path[0] as keyof ContactFormValues | undefined;
-        if (key && key in submittedValues) {
-          if (!fieldErrors[key]) fieldErrors[key] = [];
-          fieldErrors[key]!.push(issue.message);
-        }
-      }
-      const firstError =
-        parsed.error.issues[0]?.message ||
-        'Please review the highlighted fields and try again.';
-
+    if (duplicateInDb) {
+      markRecentSubmissionFingerprint(fingerprint);
       return {
         success: false,
-        message: firstError,
-        errors: fieldErrors,
+        message:
+          'We already received this request a few moments ago. Our team will reply within 24 hours.',
         values: submittedValues,
       };
     }
 
-    const { fullName, email, company, phone, service, budget, timeline, details } =
-      parsed.data;
-
-    // 3. Save to MongoDB
-    await connectDB();
-    await Contact.create({
-      name: fullName,
-      email,
-      company: company || undefined,
-      phone: phone || undefined,
-      service,
-      budget: budget || undefined,
-      timeline: timeline || undefined,
-      message: details,
+    // 1. Save to MongoDB FIRST so a lead is never lost
+    const created = await Quotation.create({
+      fullName: data.fullName,
+      email: data.email,
+      company: data.company || '',
+      phone: data.phone || '',
+      service: data.service,
+      budget: data.budget || '',
+      timeline: data.timeline || '',
+      details: data.details,
+      status: 'new',
+      source: 'contact-form',
+      isArchived: false,
+      isRead: false,
+      statusUpdatedAt: new Date(),
     });
 
-    // 4. Send notification email via Resend
-    const resendApiKey = process.env.RESEND_API_KEY;
-    const toEmail = process.env.CONTACT_TO_EMAIL || 'zenvisoft3@gmail.com';
-    const fromEmail =
-      process.env.RESEND_FROM_EMAIL || 'Zenvisoft <onboarding@resend.dev>';
+    recordIpSubmission(clientIp);
+    markRecentSubmissionFingerprint(fingerprint);
 
-    if (resendApiKey && resendApiKey !== 'your_resend_api_key') {
-      try {
-        const resend = new Resend(resendApiKey);
-        const { error: resendError } = await resend.emails.send({
-          from: fromEmail,
-          to: [toEmail],
-          replyTo: email,
-          subject: `New inquiry from ${fullName}${company ? ` (${company})` : ''} — ${service}`,
-          html: `
-            <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #18181b;">
-              <h2 style="color: #01163B; margin-bottom: 16px;">New inquiry — Zenvisoft</h2>
-              <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
-                <tr><td style="padding: 8px 0; font-weight: 600; width: 140px;">Full Name:</td><td>${escapeHtml(fullName)}</td></tr>
-                <tr><td style="padding: 8px 0; font-weight: 600;">Work Email:</td><td>${escapeHtml(email)}</td></tr>
-                ${company ? `<tr><td style="padding: 8px 0; font-weight: 600;">Company:</td><td>${escapeHtml(company)}</td></tr>` : ''}
-                ${phone ? `<tr><td style="padding: 8px 0; font-weight: 600;">Phone / WhatsApp:</td><td>${escapeHtml(phone)}</td></tr>` : ''}
-                <tr><td style="padding: 8px 0; font-weight: 600;">Service:</td><td>${escapeHtml(service)}</td></tr>
-                ${budget ? `<tr><td style="padding: 8px 0; font-weight: 600;">Investment Range:</td><td>${escapeHtml(budget)}</td></tr>` : ''}
-                ${timeline ? `<tr><td style="padding: 8px 0; font-weight: 600;">Timeline:</td><td>${escapeHtml(timeline)}</td></tr>` : ''}
-              </table>
-              <div style="background: #f4f4f5; padding: 16px; border-radius: 12px; white-space: pre-wrap;">${escapeHtml(details)}</div>
-            </div>
-          `,
-        });
-
-        if (resendError) {
-          console.error('[Resend API Error]:', resendError);
-        }
-      } catch (emailError) {
-        console.error('[Resend Email Error]:', emailError);
-      }
+    // 2. Send Resend email notification (non-blocking for visitor success)
+    try {
+      await sendNewQuotationEmail({
+        id: String(created._id),
+        fullName: data.fullName,
+        email: data.email,
+        company: data.company,
+        phone: data.phone,
+        service: data.service,
+        budget: data.budget,
+        timeline: data.timeline,
+        details: data.details,
+      });
+    } catch (emailErr) {
+      console.error(
+        '[Quotation Email Notification Error]: Failed to send notification.',
+        emailErr instanceof Error ? emailErr.name : 'UnknownError'
+      );
     }
 
-    revalidatePath('/dashboard');
-    revalidatePath('/dashboard/messages');
+    revalidatePath('/dashboard', 'layout');
+    revalidatePath('/dashboard/quotations');
 
     return {
       success: true,
-      message:
-        "Thank you! We've received your inquiry and our team will respond within 24 hours.",
+      message: SUCCESS_MESSAGE,
     };
   } catch (error) {
-    console.error('[Contact Action Error]:', error);
+    console.error(
+      '[submitQuotation Error]: Database save failed.',
+      error instanceof Error ? error.name : 'UnknownError'
+    );
     return {
       success: false,
       message:
-        'Something went wrong while submitting your inquiry. Please try again or email inbox@zenvisoft.io .',
+        'Unable to submit your request right now. Please try again or email inbox@zenvisoft.io.',
       values: submittedValues,
     };
   }
 }
+
+export const submitContactAction = submitQuotation;

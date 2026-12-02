@@ -56,7 +56,7 @@ export function LoginForm({ from = '/dashboard' }: { from?: string }) {
             type="email"
             autoComplete="email"
             required
-            placeholder="admin@zenvisoft.com"
+            placeholder="inbox@zenvisoft.io"
             className="h-12 w-full rounded-xl border border-slate-800 bg-[#071430] px-4 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 transition-colors"
           />
         </div>

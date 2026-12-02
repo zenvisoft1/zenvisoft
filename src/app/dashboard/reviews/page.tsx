@@ -1,8 +1,10 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { MessageSquareQuote } from 'lucide-react';
-import { EmptyState, PageHeader } from '@/components/dashboard';
+import { Plus } from 'lucide-react';
+import { PageHeader } from '@/components/dashboard';
+import { ReviewsList } from '@/components/dashboard/reviews/ReviewsList';
 import { requireAdmin } from '@/lib/auth';
+import { getAllReviewsForAdmin } from '@/lib/data/reviews';
 
 export const metadata: Metadata = {
   title: 'Client Reviews',
@@ -10,19 +12,21 @@ export const metadata: Metadata = {
 
 export default async function DashboardReviewsPage() {
   await requireAdmin();
+  const reviews = await getAllReviewsForAdmin();
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Client Reviews"
-        description="Curate verified client testimonials and ratings showcased across the site."
+        description="Manage the testimonials shown on your website."
+        action={{
+          label: 'Add Review',
+          href: '/dashboard/reviews/new',
+          icon: Plus,
+        }}
       />
-      <EmptyState
-        title="Client Reviews"
-        description="Coming soon"
-        icon={MessageSquareQuote}
-      />
+
+      <ReviewsList reviews={reviews} />
     </div>
   );
 }
-

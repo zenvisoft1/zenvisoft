@@ -1,12 +1,14 @@
 import { cache } from 'react';
-import { revalidatePath } from 'next/cache';
 import mongoose from 'mongoose';
 import { connectDB } from '@/lib/db';
-import { DEFAULT_TEAM_MEMBERS } from '@/lib/default-data';
+import { deriveTeamInitials } from '@/lib/team-themes';
 import { TeamMember, type ITeamMember } from '@/models/TeamMember';
 import type { AvatarTheme, ImageAsset, TeamDepartment } from '@/types';
 
-export interface TeamMemberDTO {
+/**
+ * Full serializable DTO used strictly inside `/dashboard/team` (never sent to public pages).
+ */
+export interface AdminTeamMemberDTO {
   id: string;
   fullName: string;
   roleTitle: string;
@@ -23,37 +25,33 @@ export interface TeamMemberDTO {
   };
   order: number;
   isVisible: boolean;
-  createdAt: string;
-  updatedAt: string;
 }
 
-const DEFAULT_THEMES: AvatarTheme[] = ['teal', 'lime', 'violet', 'sand'];
-const DEFAULT_DEPARTMENTS: TeamDepartment[] = [
-  'Leadership',
-  'Design',
-  'Development',
-  'Development',
-];
-
-export function deriveInitials(fullName: string): string {
-  const letters = fullName
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((part) => part.replace(/[^a-zA-Z0-9]/g, '')[0]?.toUpperCase() ?? '')
-    .filter(Boolean)
-    .join('');
-
-  if (letters.length >= 2) {
-    return letters.slice(0, 3);
-  }
-  const fallback = fullName.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-  return (fallback.slice(0, 2) || 'ZV').padEnd(2, 'Z');
+/**
+ * Sanitized public DTO containing ONLY fields rendered on public pages.
+ * Strips `isVisible`, `photo.publicId`, `createdAt`, and `updatedAt`.
+ */
+export interface PublicTeamMemberDTO {
+  id: string;
+  fullName: string;
+  roleTitle: string;
+  department: TeamDepartment;
+  specialtyTag: string;
+  initials: string;
+  avatarTheme: AvatarTheme;
+  photoUrl: string;
+  bio: string;
+  socials: {
+    github: string;
+    linkedin: string;
+    facebook: string;
+  };
+  order: number;
 }
 
-function serializeTeamMember(
+function serializeForAdmin(
   doc: Partial<ITeamMember> & { _id: unknown }
-): TeamMemberDTO {
+): AdminTeamMemberDTO {
   const fullName = doc.fullName?.trim() || '';
   return {
     id: String(doc._id),
@@ -61,7 +59,8 @@ function serializeTeamMember(
     roleTitle: doc.roleTitle?.trim() || '',
     department: doc.department ?? 'Development',
     specialtyTag: doc.specialtyTag?.trim() || '',
-    initials: doc.initials?.trim().toUpperCase() || deriveInitials(fullName),
+    initials:
+      doc.initials?.trim().toUpperCase() || deriveTeamInitials(fullName),
     avatarTheme: doc.avatarTheme ?? 'teal',
     photo: {
       url: typeof doc.photo?.url === 'string' ? doc.photo.url.trim() : '',
@@ -78,106 +77,93 @@ function serializeTeamMember(
     },
     order: typeof doc.order === 'number' ? doc.order : 0,
     isVisible: Boolean(doc.isVisible),
-    createdAt: doc.createdAt
-      ? new Date(doc.createdAt).toISOString()
-      : new Date().toISOString(),
-    updatedAt: doc.updatedAt
-      ? new Date(doc.createdAt ?? Date.now()).toISOString()
-      : new Date().toISOString(),
   };
 }
 
-function getFallbackTeamMembers(): TeamMemberDTO[] {
-  const nowIso = new Date().toISOString();
-  return DEFAULT_TEAM_MEMBERS.map((item, idx) => ({
-    id: `fallback-team-${idx + 1}`,
-    fullName: item.name,
-    roleTitle: item.role,
-    department: DEFAULT_DEPARTMENTS[idx % DEFAULT_DEPARTMENTS.length]!,
-    specialtyTag: item.credential,
-    initials: deriveInitials(item.name),
-    avatarTheme: DEFAULT_THEMES[idx % DEFAULT_THEMES.length]!,
-    photo: {
-      url: item.imageUrl,
-      publicId: '',
-    },
-    bio: '',
+function serializeForPublic(
+  doc: Partial<ITeamMember> & { _id: unknown }
+): PublicTeamMemberDTO {
+  const fullName = doc.fullName?.trim() || '';
+  return {
+    id: String(doc._id),
+    fullName,
+    roleTitle: doc.roleTitle?.trim() || '',
+    department: doc.department ?? 'Development',
+    specialtyTag: doc.specialtyTag?.trim() || '',
+    initials:
+      doc.initials?.trim().toUpperCase() || deriveTeamInitials(fullName),
+    avatarTheme: doc.avatarTheme ?? 'teal',
+    photoUrl: typeof doc.photo?.url === 'string' ? doc.photo.url.trim() : '',
+    bio: doc.bio?.trim() || '',
     socials: {
-      github: '',
-      linkedin: item.linkedinUrl || '',
-      facebook: item.facebookUrl || '',
+      github: doc.socials?.github?.trim() || '',
+      linkedin: doc.socials?.linkedin?.trim() || '',
+      facebook: doc.socials?.facebook?.trim() || '',
     },
-    order: item.order ?? idx + 1,
-    isVisible: true,
-    createdAt: nowIso,
-    updatedAt: nowIso,
-  }));
+    order: typeof doc.order === 'number' ? doc.order : 0,
+  };
 }
 
-/**
- * Loads visible team members for the public website (`/` and `/about`).
- * - When MongoDB has at least one TeamMember document, returns strictly the visible (`isVisible: true`) DB records sorted by `order`.
- * - When the collection is completely empty (0 documents) or unreachable during offline build, falls back to starter defaults.
- */
-export const getPublicTeamMembersList = cache(
-  async (): Promise<TeamMemberDTO[]> => {
-    try {
-      await connectDB();
-      const [visibleDocs, totalCount] = await Promise.all([
-        TeamMember.find({ isVisible: true })
-          .sort({ order: 1, createdAt: 1 })
-          .lean(),
-        TeamMember.countDocuments(),
-      ]);
-
-      if (totalCount > 0) {
-        return visibleDocs.map((doc) => serializeTeamMember(doc));
-      }
-    } catch (error) {
-      console.warn(
-        '[getPublicTeamMembersList]: Falling back to default team members.',
-        error instanceof Error ? error.message : 'Unknown error'
-      );
-    }
-
-    return getFallbackTeamMembers();
+export const getAllTeamForAdmin = cache(
+  async (): Promise<AdminTeamMemberDTO[]> => {
+    await connectDB();
+    const docs = await TeamMember.find()
+      .sort({ order: 1, createdAt: 1 })
+      .lean();
+    return docs.map((doc) => serializeForAdmin(doc));
   }
 );
 
-/**
- * Loads all team members (visible and hidden) for `/dashboard/team`.
- */
-export async function getAdminTeamMembersList(): Promise<TeamMemberDTO[]> {
-  await connectDB();
-  const docs = await TeamMember.find()
-    .sort({ order: 1, createdAt: 1 })
-    .lean();
-  return docs.map((doc) => serializeTeamMember(doc));
-}
+export const getTeamMemberById = cache(
+  async (id: string): Promise<AdminTeamMemberDTO | null> => {
+    const trimmed = id?.trim();
+    if (!trimmed || !mongoose.isValidObjectId(trimmed)) {
+      return null;
+    }
 
-/**
- * Loads a single team member by ID for `/dashboard/team/[id]/edit`.
- */
-export async function getAdminTeamMemberById(
-  id: string
-): Promise<TeamMemberDTO | null> {
-  if (!mongoose.isValidObjectId(id)) {
-    return null;
+    await connectDB();
+    const doc = await TeamMember.findById(trimmed).lean();
+    if (!doc) return null;
+    return serializeForAdmin(doc);
   }
+);
 
-  await connectDB();
-  const doc = await TeamMember.findById(id).lean();
-  if (!doc) return null;
-  return serializeTeamMember(doc);
-}
+export const getVisibleTeam = cache(
+  async (): Promise<PublicTeamMemberDTO[]> => {
+    try {
+      await connectDB();
+      const docs = await TeamMember.find({ isVisible: true })
+        .sort({ order: 1, createdAt: 1 })
+        .lean();
+      return docs.map((doc) => serializeForPublic(doc));
+    } catch (error) {
+      console.warn(
+        '[getVisibleTeam]: Returning empty list.',
+        error instanceof Error ? error.message : 'Unknown error'
+      );
+      return [];
+    }
+  }
+);
 
-/**
- * Revalidates all public and dashboard pages displaying team members.
- */
-export function revalidateTeamPaths(): void {
-  revalidatePath('/');
-  revalidatePath('/about');
-  revalidatePath('/dashboard/team');
-  revalidatePath('/dashboard');
-}
+export const getVisibleTeamByDepartment = cache(
+  async (): Promise<Record<TeamDepartment, PublicTeamMemberDTO[]>> => {
+    const members = await getVisibleTeam();
+    const grouped: Record<TeamDepartment, PublicTeamMemberDTO[]> = {
+      Leadership: [],
+      Development: [],
+      Design: [],
+      Marketing: [],
+    };
 
+    for (const member of members) {
+      if (member.department in grouped) {
+        grouped[member.department].push(member);
+      } else {
+        grouped.Development.push(member);
+      }
+    }
+
+    return grouped;
+  }
+);

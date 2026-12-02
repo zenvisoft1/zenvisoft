@@ -44,6 +44,13 @@ export function Footer({ serviceItems = FALLBACK_NAV_SERVICES }: FooterProps) {
               Senior engineering team building SaaS, mobile, and AI products for startups and growing companies. Available worldwide.
             </p>
 
+            <a
+              href="mailto:inbox@zenvisoft.io"
+              className="text-sm font-semibold text-zinc-300 hover:text-blue-400 transition-colors w-fit"
+            >
+              inbox@zenvisoft.io
+            </a>
+
             <div className="flex items-center gap-3">
               <a
                 href="https://web.facebook.com/zenvisoft"
@@ -114,6 +121,8 @@ export function Footer({ serviceItems = FALLBACK_NAV_SERVICES }: FooterProps) {
             <h4 className="text-xs font-bold uppercase tracking-wider text-white">Company</h4>
             <ul className="flex flex-col gap-2.5 text-sm">
               <li><Link href="/about" className="hover:text-blue-400 transition-colors">About Us</Link></li>
+              <li><Link href="/team" className="hover:text-blue-400 transition-colors">Team</Link></li>
+              <li><Link href="/reviews" className="hover:text-blue-400 transition-colors">Reviews</Link></li>
               <li><Link href="/projects" className="hover:text-blue-400 transition-colors">Case Studies</Link></li>
               <li>
                 <Link href="/careers" className="hover:text-blue-400 transition-colors">

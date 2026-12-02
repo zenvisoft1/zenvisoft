@@ -1,16 +1,25 @@
 'use client';
 
 import React, { useActionState, useEffect, useState } from 'react';
-import { ChevronDown, Loader2, Send, ShieldCheck } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronDown,
+  Loader2,
+  Send,
+  ShieldCheck,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import {
-  submitContactAction,
-  type ContactActionResult,
+  submitQuotation,
+  type QuotationSubmissionState,
 } from '@/app/actions/contact';
+import { issueFormTokenAction } from '@/app/actions/form-token';
 import { Button } from '@/components/ui/Button';
+import { WhatsappIcon } from '@/components/ui/SocialIcons';
 import { cn } from '@/lib/utils';
+import { getWhatsAppLink } from '@/lib/whatsapp';
 
-const INITIAL_STATE: ContactActionResult = {
+const INITIAL_STATE: QuotationSubmissionState = {
   success: false,
   message: '',
 };
@@ -116,22 +125,40 @@ function SelectField({
 export interface ContactFormProps {
   serviceOptions?: string[];
   initialService?: string;
+  initialFormToken?: string;
 }
 
 export function ContactForm({
   serviceOptions,
   initialService = '',
+  initialFormToken = '',
 }: ContactFormProps = {}) {
   const [state, formAction, isPending] = useActionState(
-    submitContactAction,
+    submitQuotation,
     INITIAL_STATE
   );
   const [renderCycle, setRenderCycle] = useState(0);
+  const [isConfirmed, setIsConfirmed] = useState(false);
+  const [formStartToken, setFormStartToken] =
+    useState<string>(initialFormToken);
 
   const resolvedServiceOptions =
     serviceOptions && serviceOptions.length > 0
       ? serviceOptions
       : SERVICE_OPTIONS;
+
+  // Refresh signed start timestamp on mount so static pages always have a fresh per-visit token
+  useEffect(() => {
+    let active = true;
+    void issueFormTokenAction()
+      .then((tok) => {
+        if (active) setFormStartToken(tok);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!state.message) return;
@@ -139,13 +166,64 @@ export function ContactForm({
     setRenderCycle((prev) => prev + 1);
 
     if (state.success) {
+      setIsConfirmed(true);
       toast.success(state.message);
     } else {
       toast.error(state.message);
     }
   }, [state]);
 
-  const values = state.success ? undefined : state.values;
+  if (isConfirmed) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="py-10 px-4 text-center flex flex-col items-center gap-5"
+      >
+        <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center">
+          <CheckCircle2 className="w-8 h-8" aria-hidden="true" />
+        </div>
+
+        <div className="space-y-2 max-w-md">
+          <h3 className="text-2xl font-bold text-zinc-900">
+            Thank you! We will reply within 24 hours.
+          </h3>
+          <p className="text-sm text-zinc-600 leading-relaxed">
+            Our senior engineering team has received your requirements and is reviewing the scope.
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2 w-full sm:w-auto">
+          <a
+            href={getWhatsAppLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Chat with Zenvisoft on WhatsApp (opens in a new tab)"
+            className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-full bg-gradient-to-r from-[#01163B] via-[#092b6d] to-[#01163B] text-white text-sm font-semibold shadow-md shadow-[#01163B]/20 hover:shadow-lg transition-all w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
+          >
+            <WhatsappIcon className="w-4 h-4 shrink-0" />
+            <span>Chat on WhatsApp</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={() => {
+              setIsConfirmed(false);
+              void issueFormTokenAction()
+                .then((tok) => setFormStartToken(tok))
+                .catch(() => undefined);
+            }}
+            className="h-12 px-5 rounded-full border border-zinc-200 bg-white hover:bg-zinc-50 text-xs sm:text-sm font-semibold text-zinc-700 transition-colors cursor-pointer w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B]"
+          >
+            Submit another inquiry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const values = state.values;
+  const errors = state.fieldErrors;
 
   return (
     <form
@@ -162,6 +240,14 @@ export function ContactForm({
           Fill in the details below and our team will respond within 24 hours.
         </p>
       </div>
+
+      {/* Signed Form Start Time Token */}
+      <input
+        type="hidden"
+        name="formStartToken"
+        value={formStartToken}
+        readOnly
+      />
 
       {/* Hidden Honeypot Field */}
       <div className="hidden" aria-hidden="true">
@@ -191,15 +277,13 @@ export function ContactForm({
             required
             defaultValue={values?.fullName ?? ''}
             placeholder="Jane Cooper"
-            aria-invalid={Boolean(state.errors?.fullName)}
-            aria-describedby={
-              state.errors?.fullName ? 'error-fullName' : undefined
-            }
+            aria-invalid={Boolean(errors?.fullName)}
+            aria-describedby={errors?.fullName ? 'error-fullName' : undefined}
             className={INPUT_CLASS}
           />
-          {state.errors?.fullName?.[0] && (
+          {errors?.fullName?.[0] && (
             <p id="error-fullName" role="alert" className="text-xs text-red-600">
-              {state.errors.fullName[0]}
+              {errors.fullName[0]}
             </p>
           )}
         </div>
@@ -218,13 +302,13 @@ export function ContactForm({
             required
             defaultValue={values?.email ?? ''}
             placeholder="jane@company.com"
-            aria-invalid={Boolean(state.errors?.email)}
-            aria-describedby={state.errors?.email ? 'error-email' : undefined}
+            aria-invalid={Boolean(errors?.email)}
+            aria-describedby={errors?.email ? 'error-email' : undefined}
             className={INPUT_CLASS}
           />
-          {state.errors?.email?.[0] && (
+          {errors?.email?.[0] && (
             <p id="error-email" role="alert" className="text-xs text-red-600">
-              {state.errors.email[0]}
+              {errors.email[0]}
             </p>
           )}
         </div>
@@ -245,15 +329,13 @@ export function ContactForm({
             type="text"
             defaultValue={values?.company ?? ''}
             placeholder="Acme Inc."
-            aria-invalid={Boolean(state.errors?.company)}
-            aria-describedby={
-              state.errors?.company ? 'error-company' : undefined
-            }
+            aria-invalid={Boolean(errors?.company)}
+            aria-describedby={errors?.company ? 'error-company' : undefined}
             className={INPUT_CLASS}
           />
-          {state.errors?.company?.[0] && (
+          {errors?.company?.[0] && (
             <p id="error-company" role="alert" className="text-xs text-red-600">
-              {state.errors.company[0]}
+              {errors.company[0]}
             </p>
           )}
         </div>
@@ -271,13 +353,13 @@ export function ContactForm({
             type="tel"
             defaultValue={values?.phone ?? ''}
             placeholder="+44 20 7946 0958"
-            aria-invalid={Boolean(state.errors?.phone)}
-            aria-describedby={state.errors?.phone ? 'error-phone' : undefined}
+            aria-invalid={Boolean(errors?.phone)}
+            aria-describedby={errors?.phone ? 'error-phone' : undefined}
             className={INPUT_CLASS}
           />
-          {state.errors?.phone?.[0] && (
+          {errors?.phone?.[0] && (
             <p id="error-phone" role="alert" className="text-xs text-red-600">
-              {state.errors.phone[0]}
+              {errors.phone[0]}
             </p>
           )}
         </div>
@@ -291,10 +373,8 @@ export function ContactForm({
         placeholder="Select a service"
         options={resolvedServiceOptions}
         required
-        defaultValue={
-          values?.service ?? (state.success ? '' : initialService)
-        }
-        error={state.errors?.service?.[0]}
+        defaultValue={values?.service ?? initialService}
+        error={errors?.service?.[0]}
       />
 
       {/* Row 4: Investment Range + Expected Timeline (2 columns on md+) */}
@@ -306,7 +386,7 @@ export function ContactForm({
           placeholder="Select a range"
           options={BUDGET_OPTIONS}
           defaultValue={values?.budget ?? ''}
-          error={state.errors?.budget?.[0]}
+          error={errors?.budget?.[0]}
         />
 
         <SelectField
@@ -316,7 +396,7 @@ export function ContactForm({
           placeholder="When do you need it?"
           options={TIMELINE_OPTIONS}
           defaultValue={values?.timeline ?? ''}
-          error={state.errors?.timeline?.[0]}
+          error={errors?.timeline?.[0]}
         />
       </div>
 
@@ -332,18 +412,19 @@ export function ContactForm({
           id="contact-details"
           name="details"
           required
+          maxLength={3000}
           defaultValue={values?.details ?? ''}
           placeholder="Tell us what you want to build, the problem it solves, who will use it, and any features or references you have in mind."
-          aria-invalid={Boolean(state.errors?.details)}
-          aria-describedby={state.errors?.details ? 'error-details' : undefined}
+          aria-invalid={Boolean(errors?.details)}
+          aria-describedby={errors?.details ? 'error-details' : undefined}
           className={cn(
             BASE_FIELD_CLASS,
             'py-3 text-zinc-900 min-h-[140px] resize-none'
           )}
         />
-        {state.errors?.details?.[0] && (
+        {errors?.details?.[0] && (
           <p id="error-details" role="alert" className="text-xs text-red-600">
-            {state.errors.details[0]}
+            {errors.details[0]}
           </p>
         )}
       </div>

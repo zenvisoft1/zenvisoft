@@ -7,7 +7,6 @@ import {
   DEFAULT_TESTIMONIALS,
 } from '@/lib/default-data';
 import { Career } from '@/models/Career';
-import { Contact } from '@/models/Contact';
 import { Project } from '@/models/Project';
 import { Review } from '@/models/Review';
 import { Service } from '@/models/Service';
@@ -67,20 +66,6 @@ export interface TestimonialDTO {
   avatarUrl: string;
   rating: number;
   order: number;
-}
-
-export interface ContactMessageDTO {
-  id: string;
-  name: string;
-  email: string;
-  company?: string;
-  service: string;
-  phone?: string;
-  budget?: string;
-  timeline?: string;
-  message: string;
-  isRead: boolean;
-  createdAt: string;
 }
 
 export async function getPublicServices(): Promise<ServiceItemDTO[]> {
@@ -223,7 +208,10 @@ export async function getPublicCareers(): Promise<CareerDTO[]> {
 export async function getPublicTestimonials(): Promise<TestimonialDTO[]> {
   try {
     await connectDB();
-    const reviewDocs = await Review.find({ isVisible: true })
+    const reviewDocs = await Review.find({
+      isVisible: true,
+      hasClientPermission: true,
+    })
       .sort({ order: 1, createdAt: -1 })
       .lean();
     if (reviewDocs.length > 0) {
@@ -375,64 +363,4 @@ export async function getAdminTestimonials(): Promise<TestimonialDTO[]> {
     rating: d.rating ?? 5,
     order: d.order ?? 0,
   }));
-}
-
-export async function getAdminMessages(): Promise<ContactMessageDTO[]> {
-  await connectDB();
-  const docs = await Contact.find().sort({ createdAt: -1 }).lean();
-  return docs.map((d) => ({
-    id: String(d._id),
-    name: d.name,
-    email: d.email,
-    company: d.company,
-    service: d.service,
-    phone: d.phone,
-    budget: d.budget,
-    timeline: d.timeline,
-    message: d.message,
-    isRead: Boolean(d.isRead),
-    createdAt: d.createdAt ? new Date(d.createdAt).toISOString() : new Date().toISOString(),
-  }));
-}
-
-export async function getAdminDashboardStats() {
-  await connectDB();
-  const [
-    servicesCount,
-    projectsCount,
-    teamCount,
-    careersCount,
-    testimonialsCount,
-    messagesCount,
-    unreadMessagesCount,
-    recentMessages,
-  ] = await Promise.all([
-    Service.countDocuments(),
-    Project.countDocuments(),
-    TeamMember.countDocuments(),
-    Career.countDocuments(),
-    Testimonial.countDocuments(),
-    Contact.countDocuments(),
-    Contact.countDocuments({ isRead: false }),
-    Contact.find().sort({ createdAt: -1 }).limit(5).lean(),
-  ]);
-
-  return {
-    servicesCount,
-    projectsCount,
-    teamCount,
-    careersCount,
-    testimonialsCount,
-    messagesCount,
-    unreadMessagesCount,
-    recentMessages: recentMessages.map((d) => ({
-      id: String(d._id),
-      name: d.name,
-      email: d.email,
-      service: d.service,
-      message: d.message,
-      isRead: Boolean(d.isRead),
-      createdAt: d.createdAt ? new Date(d.createdAt).toISOString() : new Date().toISOString(),
-    })),
-  };
 }

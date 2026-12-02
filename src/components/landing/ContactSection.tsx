@@ -5,6 +5,7 @@ import { ContactForm } from '@/components/shared/ContactForm';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { WhatsappIcon } from '@/components/ui/SocialIcons';
 import { getPublishedServices } from '@/lib/data/services';
+import { createFormStartToken } from '@/lib/spam-guard';
 import { getWhatsAppLink } from '@/lib/whatsapp';
 
 const OTHER_SERVICE_OPTION = 'Other / Not sure yet';
@@ -35,6 +36,13 @@ export async function ContactSection({
       ? (publishedServices.find((s) => s.slug === normalizedSlug)?.title ?? '')
       : '';
 
+  let initialFormToken = '';
+  try {
+    initialFormToken = createFormStartToken();
+  } catch {
+    // Client refreshes on mount if env secret missing during offline build
+  }
+
   return (
     <section id="contact" className="py-24 bg-zinc-50 relative">
       <Container>
@@ -51,7 +59,11 @@ export async function ContactSection({
 
             {/* Direct Contact Cards */}
             <div className="flex flex-col gap-4 mt-2">
-              <div className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs">
+              <a
+                href="mailto:inbox@zenvisoft.io"
+                aria-label="Email Zenvisoft at inbox@zenvisoft.io"
+                className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs hover:border-[#01163B]/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B]/30"
+              >
                 <div className="w-12 h-12 rounded-xl bg-[#01163B]/10 text-[#01163B] flex items-center justify-center border border-[#01163B]/20 shrink-0">
                   <Mail className="w-5 h-5" aria-hidden="true" />
                 </div>
@@ -63,7 +75,7 @@ export async function ContactSection({
                     inbox@zenvisoft.io
                   </p>
                 </div>
-              </div>
+              </a>
 
               <a
                 href={whatsAppUrl}
@@ -106,6 +118,7 @@ export async function ContactSection({
             <ContactForm
               serviceOptions={serviceOptions}
               initialService={matchedServiceTitle}
+              initialFormToken={initialFormToken}
             />
 
             <div className="mt-5 pt-5 border-t border-zinc-100 text-center text-xs text-zinc-500">

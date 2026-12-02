@@ -4,7 +4,7 @@ import mongoose, {
   type Model,
   type Types,
 } from 'mongoose';
-import type { ImageAsset } from '@/types';
+import type { ImageAsset, ReviewSource } from '@/types';
 import { applyCleanSerialization, ImageAssetSchema } from './_shared';
 
 export interface IReview {
@@ -16,6 +16,10 @@ export interface IReview {
   rating: number;
   message: string;
   project?: Types.ObjectId | null;
+  source: ReviewSource;
+  sourceUrl: string;
+  hasClientPermission: boolean;
+  isFeatured: boolean;
   order: number;
   isVisible: boolean;
   createdAt: Date;
@@ -37,19 +41,42 @@ const ReviewSchema = new Schema<IReviewDocument>(
       default: () => ({ url: '', publicId: '' }),
     },
     rating: { type: Number, required: true, min: 1, max: 5, default: 5 },
-    message: { type: String, required: true, trim: true, maxlength: 2000 },
+    message: { type: String, required: true, trim: true, maxlength: 600 },
     project: {
       type: Schema.Types.ObjectId,
       ref: 'Project',
       default: null,
     },
+    source: {
+      type: String,
+      enum: ['direct', 'upwork', 'fiverr', 'clutch', 'linkedin', 'other'],
+      default: 'direct',
+    },
+    sourceUrl: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    hasClientPermission: {
+      type: Boolean,
+      default: false,
+    },
+    isFeatured: {
+      type: Boolean,
+      default: false,
+    },
     order: { type: Number, default: 0 },
-    isVisible: { type: Boolean, default: true },
+    isVisible: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
 
-ReviewSchema.index({ isVisible: 1, order: 1 });
+ReviewSchema.index({
+  isVisible: 1,
+  hasClientPermission: 1,
+  isFeatured: -1,
+  order: 1,
+});
 ReviewSchema.index({ rating: -1 });
 ReviewSchema.index({ project: 1 });
 
@@ -60,4 +87,3 @@ export const Review: Model<IReviewDocument> =
   mongoose.model<IReviewDocument>('Review', ReviewSchema);
 
 export default Review;
-

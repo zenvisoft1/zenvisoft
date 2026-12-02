@@ -15,9 +15,10 @@ export interface IQuotation {
   adminNotes: string;
   source: string;
   isArchived: boolean;
+  isRead: boolean;
+  statusUpdatedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
-  
 }
 
 export interface IQuotationDocument extends IQuotation, Document {
@@ -36,10 +37,10 @@ const QuotationSchema = new Schema<IQuotationDocument>(
     },
     company: { type: String, default: '', trim: true, maxlength: 140 },
     phone: { type: String, default: '', trim: true, maxlength: 50 },
-    service: { type: String, required: true, trim: true, maxlength: 140 },
+    service: { type: String, required: true, trim: true, maxlength: 160 },
     budget: { type: String, default: '', trim: true, maxlength: 80 },
     timeline: { type: String, default: '', trim: true, maxlength: 80 },
-    details: { type: String, required: true, trim: true, maxlength: 5000 },
+    details: { type: String, required: true, trim: true, maxlength: 3000 },
     status: {
       type: String,
       enum: ['new', 'contacted', 'in_discussion', 'won', 'lost'],
@@ -48,13 +49,20 @@ const QuotationSchema = new Schema<IQuotationDocument>(
     adminNotes: { type: String, default: '', trim: true, maxlength: 5000 },
     source: { type: String, default: 'contact-form', trim: true },
     isArchived: { type: Boolean, default: false },
+    isRead: { type: Boolean, default: false },
+    statusUpdatedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );
 
+QuotationSchema.index({ status: 1, createdAt: -1 });
+QuotationSchema.index({ isArchived: 1, createdAt: -1 });
+QuotationSchema.index({ isRead: 1, isArchived: 1 });
 QuotationSchema.index({ status: 1, isArchived: 1, createdAt: -1 });
-QuotationSchema.index({ email: 1 });
-QuotationSchema.index({ createdAt: -1 });
+QuotationSchema.index(
+  { fullName: 'text', email: 'text', company: 'text' },
+  { name: 'quotation_search_text_idx' }
+);
 
 applyCleanSerialization(QuotationSchema);
 
@@ -63,4 +71,3 @@ export const Quotation: Model<IQuotationDocument> =
   mongoose.model<IQuotationDocument>('Quotation', QuotationSchema);
 
 export default Quotation;
-

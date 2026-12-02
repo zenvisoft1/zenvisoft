@@ -18,6 +18,14 @@ export type TeamDepartment =
 
 export type AvatarTheme = 'lime' | 'teal' | 'sand' | 'violet';
 
+export type ReviewSource =
+  | 'direct'
+  | 'upwork'
+  | 'fiverr'
+  | 'clutch'
+  | 'linkedin'
+  | 'other';
+
 export type QuotationStatus =
   | 'new'
   | 'contacted'

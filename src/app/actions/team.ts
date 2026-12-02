@@ -1,54 +1,33 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth';
-import { deriveInitials, revalidateTeamPaths } from '@/lib/data/team';
+import { deleteImage } from '@/lib/cloudinary';
 import { connectDB } from '@/lib/db';
 import { cleanupReplacedImages } from '@/lib/media';
 import { parseSerializedImage } from '@/lib/media-constants';
+import { deriveTeamInitials } from '@/lib/team-themes';
 import { createTeamMemberSchema, objectIdSchema } from '@/lib/validations';
 import { TeamMember } from '@/models/TeamMember';
 
-export interface TeamMemberFormActionState {
+export interface TeamActionResult {
   success: boolean;
   message: string;
-  errors?: Record<string, string[]>;
+  id?: string;
+  fieldErrors?: Record<string, string[]>;
 }
 
-function extractFormInput(formData: FormData) {
-  const fullName = String(formData.get('fullName') ?? '').trim();
-  const rawInitials = String(formData.get('initials') ?? '')
-    .trim()
-    .toUpperCase();
-  const initials = rawInitials || (fullName ? deriveInitials(fullName) : '');
-  const photo = parseSerializedImage(formData.get('photo')) ?? {
-    url: '',
-    publicId: '',
-  };
+const moveDirectionSchema = z.enum(['up', 'down']);
 
-  const isVisibleRaw = formData.get('isVisible');
-  const isVisible =
-    isVisibleRaw === 'true' || isVisibleRaw === 'on' || isVisibleRaw === '1';
-
-  return {
-    fullName,
-    roleTitle: String(formData.get('roleTitle') ?? '').trim(),
-    department: String(formData.get('department') ?? 'Development').trim(),
-    specialtyTag: String(formData.get('specialtyTag') ?? '').trim(),
-    initials,
-    avatarTheme: String(formData.get('avatarTheme') ?? 'teal').trim(),
-    photo,
-    bio: String(formData.get('bio') ?? '').trim(),
-    socials: {
-      github: String(formData.get('github') ?? '').trim(),
-      linkedin: String(formData.get('linkedin') ?? '').trim(),
-      facebook: String(formData.get('facebook') ?? '').trim(),
-    },
-    order: Number(formData.get('order') ?? 0),
-    isVisible,
-  };
+function revalidateTeamRoutes(): void {
+  revalidatePath('/dashboard/team');
+  revalidatePath('/about');
+  revalidatePath('/team');
+  revalidatePath('/');
 }
 
-function formatZodFieldErrors(
+function collectFieldErrors(
   issues: Array<{ path: PropertyKey[]; message: string }>
 ): Record<string, string[]> {
   const fieldErrors: Record<string, string[]> = {};
@@ -62,71 +41,144 @@ function formatZodFieldErrors(
   return fieldErrors;
 }
 
-export async function createTeamMemberAction(
-  _prevState: TeamMemberFormActionState,
-  formData: FormData
-): Promise<TeamMemberFormActionState> {
-  await requireAdmin();
+function normalizeTeamInput(
+  raw: unknown,
+  fallbackOrder?: number
+): Record<string, unknown> {
+  if (raw instanceof FormData) {
+    const fullName = String(raw.get('fullName') ?? '').trim();
+    const rawInitials = String(raw.get('initials') ?? '')
+      .trim()
+      .toUpperCase();
+    const orderEntry = raw.get('order');
+    const orderStr =
+      typeof orderEntry === 'string' ? orderEntry.trim() : '';
+    const isVisibleEntry = raw.get('isVisible');
 
-  const rawInput = extractFormInput(formData);
-  const parsed = createTeamMemberSchema.safeParse(rawInput);
-
-  if (!parsed.success) {
     return {
-      success: false,
-      message:
-        parsed.error.issues[0]?.message ||
-        'Please fix the highlighted fields and try again.',
-      errors: formatZodFieldErrors(parsed.error.issues),
+      fullName,
+      roleTitle: String(raw.get('roleTitle') ?? '').trim(),
+      department: String(raw.get('department') ?? 'Development').trim(),
+      specialtyTag: String(raw.get('specialtyTag') ?? '').trim(),
+      initials: rawInitials || (fullName ? deriveTeamInitials(fullName) : ''),
+      avatarTheme: String(raw.get('avatarTheme') ?? 'teal').trim(),
+      photo: parseSerializedImage(raw.get('photo')) ?? {
+        url: '',
+        publicId: '',
+      },
+      bio: String(raw.get('bio') ?? '').trim(),
+      socials: {
+        github: String(raw.get('socials.github') ?? raw.get('github') ?? '').trim(),
+        linkedin: String(
+          raw.get('socials.linkedin') ?? raw.get('linkedin') ?? ''
+        ).trim(),
+        facebook: String(
+          raw.get('socials.facebook') ?? raw.get('facebook') ?? ''
+        ).trim(),
+      },
+      order: orderStr === '' && fallbackOrder !== undefined ? fallbackOrder : orderStr,
+      isVisible:
+        isVisibleEntry === 'true' ||
+        isVisibleEntry === 'on' ||
+        isVisibleEntry === '1',
     };
   }
 
+  if (raw && typeof raw === 'object') {
+    const obj = raw as Record<string, unknown>;
+    const fullName =
+      typeof obj.fullName === 'string' ? obj.fullName.trim() : '';
+    const rawInitials =
+      typeof obj.initials === 'string' ? obj.initials.trim().toUpperCase() : '';
+    const hasExplicitOrder =
+      obj.order !== undefined && obj.order !== null && obj.order !== '';
+
+    return {
+      ...obj,
+      fullName,
+      initials: rawInitials || (fullName ? deriveTeamInitials(fullName) : ''),
+      photo:
+        obj.photo && typeof obj.photo === 'object'
+          ? obj.photo
+          : { url: '', publicId: '' },
+      order: hasExplicitOrder ? obj.order : (fallbackOrder ?? 0),
+    };
+  }
+
+  return {};
+}
+
+export async function createTeamMember(
+  input: unknown
+): Promise<TeamActionResult> {
+  await requireAdmin();
+
   try {
     await connectDB();
-    await TeamMember.create(parsed.data);
-    revalidateTeamPaths();
+
+    const highestDoc = await TeamMember.findOne()
+      .sort({ order: -1 })
+      .select('order')
+      .lean();
+    const nextOrder = (highestDoc?.order ?? 0) + 1;
+
+    const normalized = normalizeTeamInput(input, nextOrder);
+    const parsed = createTeamMemberSchema.safeParse(normalized);
+
+    if (!parsed.success) {
+      return {
+        success: false,
+        message:
+          parsed.error.issues[0]?.message ||
+          'Please review the highlighted fields and try again.',
+        fieldErrors: collectFieldErrors(parsed.error.issues),
+      };
+    }
+
+    const created = await TeamMember.create(parsed.data);
+    revalidateTeamRoutes();
 
     return {
       success: true,
-      message: `${parsed.data.fullName} added to the team.`,
+      message: `${parsed.data.fullName} added to Team Members.`,
+      id: String(created._id),
     };
   } catch (error) {
     console.error(
-      '[createTeamMemberAction]: Failed.',
+      '[createTeamMember]: Failed.',
       error instanceof Error ? error.name : 'UnknownError'
     );
     return {
       success: false,
-      message: 'Unable to save team member right now. Please try again.',
+      message: 'Unable to create team member right now. Please try again.',
     };
   }
 }
 
-export async function updateTeamMemberAction(
-  memberId: string,
-  _prevState: TeamMemberFormActionState,
-  formData: FormData
-): Promise<TeamMemberFormActionState> {
+export async function updateTeamMember(
+  id: string,
+  input: unknown
+): Promise<TeamActionResult> {
   await requireAdmin();
 
-  const validId = objectIdSchema.safeParse(memberId);
+  const validId = objectIdSchema.safeParse(id);
   if (!validId.success) {
     return {
       success: false,
-      message: 'Invalid team member ID.',
+      message: 'Invalid team member identifier.',
     };
   }
 
-  const rawInput = extractFormInput(formData);
-  const parsed = createTeamMemberSchema.safeParse(rawInput);
+  const normalized = normalizeTeamInput(input);
+  const parsed = createTeamMemberSchema.safeParse(normalized);
 
   if (!parsed.success) {
     return {
       success: false,
       message:
         parsed.error.issues[0]?.message ||
-        'Please fix the highlighted fields and try again.',
-      errors: formatZodFieldErrors(parsed.error.issues),
+        'Please review the highlighted fields and try again.',
+      fieldErrors: collectFieldErrors(parsed.error.issues),
     };
   }
 
@@ -137,7 +189,7 @@ export async function updateTeamMemberAction(
     if (!existing) {
       return {
         success: false,
-        message: 'Team member no longer exists.',
+        message: 'Team member not found.',
       };
     }
 
@@ -162,18 +214,19 @@ export async function updateTeamMemberAction(
 
     await existing.save();
 
-    // Clean up replaced Cloudinary photo after DB update succeeds
+    // Cleanup replaced or removed Cloudinary photo (strictly zenvisoft/*)
     await cleanupReplacedImages(previousPhoto, parsed.data.photo);
 
-    revalidateTeamPaths();
+    revalidateTeamRoutes();
 
     return {
       success: true,
       message: `${parsed.data.fullName} updated successfully.`,
+      id: String(existing._id),
     };
   } catch (error) {
     console.error(
-      '[updateTeamMemberAction]: Failed.',
+      '[updateTeamMember]: Failed.',
       error instanceof Error ? error.name : 'UnknownError'
     );
     return {
@@ -183,99 +236,15 @@ export async function updateTeamMemberAction(
   }
 }
 
-export async function toggleTeamMemberVisibilityAction(
-  memberId: string
-): Promise<{ success: boolean; isVisible?: boolean; message: string }> {
+export async function deleteTeamMember(id: string): Promise<TeamActionResult> {
   await requireAdmin();
 
-  const validId = objectIdSchema.safeParse(memberId);
+  const validId = objectIdSchema.safeParse(id);
   if (!validId.success) {
-    return { success: false, message: 'Invalid team member ID.' };
-  }
-
-  try {
-    await connectDB();
-    const member = await TeamMember.findById(validId.data);
-    if (!member) {
-      return { success: false, message: 'Team member not found.' };
-    }
-
-    member.isVisible = !member.isVisible;
-    await member.save();
-    revalidateTeamPaths();
-
-    return {
-      success: true,
-      isVisible: member.isVisible,
-      message: member.isVisible
-        ? `${member.fullName} is now visible on the website.`
-        : `${member.fullName} is now hidden from the website.`,
-    };
-  } catch {
     return {
       success: false,
-      message: 'Failed to update visibility.',
+      message: 'Invalid team member identifier.',
     };
-  }
-}
-
-export async function reorderTeamMemberAction(
-  memberId: string,
-  direction: 'up' | 'down'
-): Promise<{ success: boolean; message: string }> {
-  await requireAdmin();
-
-  const validId = objectIdSchema.safeParse(memberId);
-  if (!validId.success) {
-    return { success: false, message: 'Invalid team member ID.' };
-  }
-
-  try {
-    await connectDB();
-    const members = await TeamMember.find().sort({ order: 1, createdAt: 1 });
-    const currentIndex = members.findIndex(
-      (m) => String(m._id) === validId.data
-    );
-
-    if (currentIndex === -1) {
-      return { success: false, message: 'Team member not found.' };
-    }
-
-    const swapIndex =
-      direction === 'up' ? currentIndex - 1 : currentIndex + 1;
-
-    if (swapIndex < 0 || swapIndex >= members.length) {
-      return { success: true, message: 'Already at boundary.' };
-    }
-
-    const reordered = [...members];
-    const [moved] = reordered.splice(currentIndex, 1);
-    if (!moved) {
-      return { success: false, message: 'Unable to reorder member.' };
-    }
-    reordered.splice(swapIndex, 0, moved);
-
-    await Promise.all(
-      reordered.map((doc, idx) =>
-        TeamMember.findByIdAndUpdate(doc._id, { $set: { order: idx + 1 } })
-      )
-    );
-
-    revalidateTeamPaths();
-    return { success: true, message: 'Display order updated.' };
-  } catch {
-    return { success: false, message: 'Failed to reorder team members.' };
-  }
-}
-
-export async function deleteTeamMemberAction(
-  memberId: string
-): Promise<{ success: boolean; message: string }> {
-  await requireAdmin();
-
-  const validId = objectIdSchema.safeParse(memberId);
-  if (!validId.success) {
-    return { success: false, message: 'Invalid team member ID.' };
   }
 
   try {
@@ -283,29 +252,150 @@ export async function deleteTeamMemberAction(
     const deleted = await TeamMember.findByIdAndDelete(validId.data);
 
     if (!deleted) {
-      return { success: false, message: 'Team member not found.' };
+      return {
+        success: false,
+        message: 'Team member not found.',
+      };
     }
 
-    if (deleted.photo?.publicId) {
-      await cleanupReplacedImages(
-        {
-          url: deleted.photo.url ?? '',
-          publicId: deleted.photo.publicId,
-        },
-        null
-      );
+    const publicId = deleted.photo?.publicId?.trim() ?? '';
+    if (publicId.startsWith('zenvisoft/') && !publicId.includes('..')) {
+      await deleteImage(publicId).catch(() => undefined);
     }
 
-    revalidateTeamPaths();
+    revalidateTeamRoutes();
+
     return {
       success: true,
-      message: `${deleted.fullName} removed from the team.`,
+      message: `${deleted.fullName} deleted.`,
+      id: validId.data,
     };
-  } catch {
+  } catch (error) {
+    console.error(
+      '[deleteTeamMember]: Failed.',
+      error instanceof Error ? error.name : 'UnknownError'
+    );
     return {
       success: false,
-      message: 'Failed to delete team member.',
+      message: 'Unable to delete team member right now.',
     };
   }
 }
 
+export async function toggleTeamVisibility(
+  id: string
+): Promise<TeamActionResult> {
+  await requireAdmin();
+
+  const validId = objectIdSchema.safeParse(id);
+  if (!validId.success) {
+    return {
+      success: false,
+      message: 'Invalid team member identifier.',
+    };
+  }
+
+  try {
+    await connectDB();
+    const member = await TeamMember.findById(validId.data);
+
+    if (!member) {
+      return {
+        success: false,
+        message: 'Team member not found.',
+      };
+    }
+
+    member.isVisible = !member.isVisible;
+    await member.save();
+
+    revalidateTeamRoutes();
+
+    return {
+      success: true,
+      message: member.isVisible
+        ? `${member.fullName} is now visible on the site.`
+        : `${member.fullName} is now hidden from the site.`,
+      id: String(member._id),
+    };
+  } catch {
+    return {
+      success: false,
+      message: 'Unable to toggle member visibility right now.',
+    };
+  }
+}
+
+export async function moveTeamMember(
+  id: string,
+  direction: 'up' | 'down'
+): Promise<TeamActionResult> {
+  await requireAdmin();
+
+  const validId = objectIdSchema.safeParse(id);
+  const validDirection = moveDirectionSchema.safeParse(direction);
+
+  if (!validId.success || !validDirection.success) {
+    return {
+      success: false,
+      message: 'Invalid reorder request.',
+    };
+  }
+
+  try {
+    await connectDB();
+    const members = await TeamMember.find().sort({ order: 1, createdAt: 1 });
+    const index = members.findIndex((doc) => String(doc._id) === validId.data);
+
+    if (index === -1) {
+      return {
+        success: false,
+        message: 'Team member not found.',
+      };
+    }
+
+    const neighbourIndex =
+      validDirection.data === 'up' ? index - 1 : index + 1;
+
+    if (neighbourIndex < 0 || neighbourIndex >= members.length) {
+      return {
+        success: true,
+        message: 'Already at the edge of the list.',
+        id: validId.data,
+      };
+    }
+
+    const current = members[index]!;
+    const neighbour = members[neighbourIndex]!;
+
+    if (current.order !== neighbour.order) {
+      const tempOrder = current.order;
+      current.order = neighbour.order;
+      neighbour.order = tempOrder;
+      await Promise.all([current.save(), neighbour.save()]);
+    } else {
+      // Normalize duplicate orders first, then swap
+      const reordered = [...members];
+      reordered.splice(index, 1);
+      reordered.splice(neighbourIndex, 0, current);
+      await Promise.all(
+        reordered.map((doc, idx) =>
+          TeamMember.findByIdAndUpdate(doc._id, { $set: { order: idx + 1 } })
+        )
+      );
+    }
+
+    revalidateTeamRoutes();
+
+    return {
+      success: true,
+      message: 'Display order updated.',
+      id: validId.data,
+    };
+  } catch {
+    return {
+      success: false,
+      message: 'Unable to update display order right now.',
+    };
+  }
+}

@@ -65,7 +65,7 @@ const TeamMemberSchema = new Schema<ITeamMemberDocument>(
       type: ImageAssetSchema,
       default: () => ({ url: '', publicId: '' }),
     },
-    bio: { type: String, default: '', trim: true, maxlength: 1000 },
+    bio: { type: String, default: '', trim: true, maxlength: 400 },
     socials: { type: TeamSocialsSchema, default: () => ({}) },
     order: { type: Number, default: 0 },
     isVisible: { type: Boolean, default: true },

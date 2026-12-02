@@ -34,7 +34,7 @@ export const createSiteSettingsSchema = z.object({
     .string()
     .trim()
     .email('Please enter a valid company email address.')
-    .default('inbox@zenvisoft.io '),
+    .default('inbox@zenvisoft.io'),
   whatsappNumber: z
     .string()
     .trim()

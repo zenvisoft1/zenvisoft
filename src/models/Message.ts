@@ -26,8 +26,8 @@ const MessageSchema = new Schema<IMessageDocument>(
       trim: true,
       maxlength: 160,
     },
-    subject: { type: String, default: '', trim: true, maxlength: 200 },
-    message: { type: String, required: true, trim: true, maxlength: 5000 },
+    subject: { type: String, required: true, trim: true, maxlength: 200 },
+    message: { type: String, required: true, trim: true, maxlength: 2000 },
     isRead: { type: Boolean, default: false },
     isArchived: { type: Boolean, default: false },
   },
@@ -35,7 +35,11 @@ const MessageSchema = new Schema<IMessageDocument>(
 );
 
 MessageSchema.index({ isRead: 1, isArchived: 1, createdAt: -1 });
-MessageSchema.index({ email: 1 });
+MessageSchema.index({ isArchived: 1, createdAt: -1 });
+MessageSchema.index(
+  { name: 'text', email: 'text', subject: 'text' },
+  { name: 'message_search_text_idx' }
+);
 
 applyCleanSerialization(MessageSchema);
 
@@ -44,4 +48,3 @@ export const Message: Model<IMessageDocument> =
   mongoose.model<IMessageDocument>('Message', MessageSchema);
 
 export default Message;
-
