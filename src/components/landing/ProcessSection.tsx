@@ -87,8 +87,8 @@ export function ProcessSection() {
                 className={cn(
                   'min-h-[260px] rounded-3xl flex flex-col justify-between overflow-hidden border transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2',
                   isActive
-                    ? 'bg-white border-[#01163B] shadow-xl ring-2 ring-[#01163B]/20 -translate-y-1'
-                    : 'bg-white border-zinc-200/80 shadow-xs hover:border-zinc-300'
+                    ? 'bg-white border-[#01163B] shadow-xl -translate-y-1'
+                    : 'bg-white border-transparent shadow-xs'
                 )}
               >
                 {/* Animated Top Step Banner */}
