@@ -116,17 +116,16 @@ export function Navbar({
     }
   };
 
-  const isDefaultBrandName =
-    settings.companyName.trim().toLowerCase() === 'zenvisoft';
+  const resolvedLogoUrl = settings.logoUrl || '/brand/zenvisoft-logo.png';
 
   return (
     <>
       <header
         className={cn(
-          'sticky top-0 z-50 w-full transition-all duration-200',
+          'sticky top-0 z-50 w-full transition-[height,background-color,border-color,box-shadow] duration-200',
           isScrolled
-            ? 'h-16 bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-2xs'
-            : 'h-20 bg-white/95 border-b border-transparent',
+            ? 'h-16 bg-white/90 backdrop-blur-md border-b border-gray-200 shadow-2xs'
+            : 'h-20 bg-white border-b border-transparent',
           className
         )}
       >
@@ -135,42 +134,18 @@ export function Navbar({
           <Link
             href="/"
             aria-label={`${settings.companyName} Home`}
-            className="group flex flex-col items-start gap-0 select-none shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
+            className="group flex items-center select-none shrink-0 rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
           >
-            {settings.logoUrl ? (
-              <div className="relative h-9 w-36 flex items-center">
-                <Image
-                  src={settings.logoUrl}
-                  alt={settings.companyName}
-                  width={144}
-                  height={36}
-                  priority
-                  sizes="144px"
-                  unoptimized={!isNextOptimizableImage(settings.logoUrl)}
-                  className="h-9 w-auto max-w-[144px] object-contain object-left"
-                />
-              </div>
-            ) : (
-              <>
-                <div className="text-2xl font-black tracking-tight text-[#01163B] flex items-center">
-                  {isDefaultBrandName ? (
-                    <>
-                      Zenvi
-                      <span className="text-blue-600 group-hover:translate-x-0.5 transition-transform duration-300">
-                        soft
-                      </span>
-                    </>
-                  ) : (
-                    <span>{settings.companyName}</span>
-                  )}
-                </div>
-                {settings.tagline && (
-                  <span className="text-[9px] font-bold tracking-[0.25em] text-zinc-400 uppercase -mt-1">
-                    {settings.tagline}
-                  </span>
-                )}
-              </>
-            )}
+            <Image
+              src={resolvedLogoUrl}
+              alt={settings.companyName}
+              width={188}
+              height={26}
+              priority
+              sizes="(max-width: 640px) 160px, 188px"
+              unoptimized={!isNextOptimizableImage(resolvedLogoUrl)}
+              className="h-[22px] sm:h-[26px] w-auto max-w-[188px] object-contain object-left"
+            />
           </Link>
 
           {/* Center: Main Navigation */}

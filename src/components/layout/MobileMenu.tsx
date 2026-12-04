@@ -67,8 +67,7 @@ export function MobileMenu({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  const isDefaultBrandName =
-    settings.companyName.trim().toLowerCase() === 'zenvisoft';
+  const resolvedLogoUrl = settings.logoUrl || '/brand/zenvisoft-logo.png';
 
   return (
     <div
@@ -106,38 +105,17 @@ export function MobileMenu({
             onClick={onClose}
             tabIndex={isOpen ? 0 : -1}
             aria-label={`${settings.companyName} Home`}
-            className="flex flex-col items-start gap-0 select-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
+            className="flex items-center select-none rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
           >
-            {settings.logoUrl ? (
-              <div className="relative h-8 w-32 flex items-center">
-                <Image
-                  src={settings.logoUrl}
-                  alt={settings.companyName}
-                  width={128}
-                  height={32}
-                  sizes="128px"
-                  unoptimized={!isNextOptimizableImage(settings.logoUrl)}
-                  className="h-8 w-auto max-w-[128px] object-contain object-left"
-                />
-              </div>
-            ) : (
-              <>
-                <div className="text-xl font-black tracking-tight text-[#01163B] flex items-center">
-                  {isDefaultBrandName ? (
-                    <>
-                      Zenvi<span className="text-blue-600">soft</span>
-                    </>
-                  ) : (
-                    <span>{settings.companyName}</span>
-                  )}
-                </div>
-                {settings.tagline && (
-                  <span className="text-[8px] font-bold tracking-[0.25em] text-zinc-400 uppercase -mt-1">
-                    {settings.tagline}
-                  </span>
-                )}
-              </>
-            )}
+            <Image
+              src={resolvedLogoUrl}
+              alt={settings.companyName}
+              width={160}
+              height={22}
+              sizes="160px"
+              unoptimized={!isNextOptimizableImage(resolvedLogoUrl)}
+              className="h-[22px] w-auto max-w-[160px] object-contain object-left"
+            />
           </Link>
 
           <button

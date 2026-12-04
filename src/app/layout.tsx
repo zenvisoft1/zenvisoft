@@ -37,15 +37,11 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${settings.companyName}`,
     },
     description: defaultDescription,
-    ...(settings.faviconUrl
-      ? {
-          icons: {
-            icon: settings.faviconUrl,
-            shortcut: settings.faviconUrl,
-            apple: settings.faviconUrl,
-          },
-        }
-      : {}),
+    icons: {
+      icon: settings.faviconUrl || '/favicon.ico?v=2',
+      shortcut: settings.faviconUrl || '/favicon.ico?v=2',
+      apple: settings.faviconUrl || '/favicon.png?v=2',
+    },
     openGraph: {
       type: 'website',
       siteName: settings.companyName,
@@ -91,7 +87,7 @@ export default async function RootLayout({
     '@type': 'Organization',
     name: settings.companyName,
     url: siteUrl,
-    ...(settings.logoUrl ? { logo: settings.logoUrl } : {}),
+    logo: settings.logoUrl || `${siteUrl}/brand/zenvisoft-logo.png`,
     ...(sameAs.length > 0 ? { sameAs } : {}),
     ...(settings.email
       ? {

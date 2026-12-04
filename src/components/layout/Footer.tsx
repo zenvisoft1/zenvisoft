@@ -35,8 +35,8 @@ export async function Footer({
   const footerServices =
     serviceItems.length > 0 ? serviceItems.slice(0, 6) : FALLBACK_NAV_SERVICES;
 
-  const isDefaultBrandName =
-    settings.companyName.trim().toLowerCase() === 'zenvisoft';
+  const resolvedFooterLogoUrl =
+    settings.logoUrl || '/brand/zenvisoft-logo-white.png';
 
   const fullAddress = [settings.address, settings.city, settings.country]
     .map((part) => part.trim())
@@ -131,38 +131,17 @@ export async function Footer({
             <Link
               href="/"
               aria-label={`${settings.companyName} Home`}
-              className="flex flex-col items-start select-none w-fit"
+              className="flex items-center select-none w-fit py-0.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
             >
-              {settings.logoUrl ? (
-                <div className="relative h-9 w-36 flex items-center">
-                  <Image
-                    src={settings.logoUrl}
-                    alt={settings.companyName}
-                    width={144}
-                    height={36}
-                    sizes="144px"
-                    unoptimized={!isNextOptimizableImage(settings.logoUrl)}
-                    className="h-9 w-auto max-w-[144px] object-contain object-left"
-                  />
-                </div>
-              ) : (
-                <>
-                  <div className="text-2xl font-black tracking-tight text-white">
-                    {isDefaultBrandName ? (
-                      <>
-                        Zenvi<span className="text-blue-400">soft</span>
-                      </>
-                    ) : (
-                      <span>{settings.companyName}</span>
-                    )}
-                  </div>
-                  {settings.tagline && (
-                    <span className="text-[9px] font-bold tracking-[0.25em] text-zinc-500 uppercase -mt-1">
-                      {settings.tagline}
-                    </span>
-                  )}
-                </>
-              )}
+              <Image
+                src={resolvedFooterLogoUrl}
+                alt={settings.companyName}
+                width={188}
+                height={26}
+                sizes="188px"
+                unoptimized={!isNextOptimizableImage(resolvedFooterLogoUrl)}
+                className="h-[26px] w-auto max-w-[188px] object-contain object-left"
+              />
             </Link>
 
             {settings.shortDescription && (
