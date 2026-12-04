@@ -1,6 +1,5 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { revalidatePath } from 'next/cache';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -18,10 +17,8 @@ import { PageHeader } from '@/components/dashboard';
 import { QuotationDetailActions } from '@/components/dashboard/quotations/QuotationDetailActions';
 import { requireAdmin } from '@/lib/auth';
 import { getQuotationById } from '@/lib/data/inbox';
-import { connectDB } from '@/lib/db';
 import { formatFullDateTime, formatRelativeTime } from '@/lib/time';
 import { objectIdSchema } from '@/lib/validations/common';
-import { Quotation } from '@/models/Quotation';
 
 export const metadata: Metadata = {
   title: 'Quotation Details',
@@ -43,16 +40,6 @@ export default async function QuotationDetailPage({
   const quotation = await getQuotationById(validId.data);
   if (!quotation) {
     notFound();
-  }
-
-  // Opening a quotation automatically marks it as read
-  if (!quotation.isRead) {
-    await connectDB();
-    await Quotation.findByIdAndUpdate(validId.data, {
-      $set: { isRead: true },
-    });
-    quotation.isRead = true;
-    revalidatePath('/dashboard', 'layout');
   }
 
   return (

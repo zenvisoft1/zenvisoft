@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
+import React, { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Archive,
@@ -15,6 +15,7 @@ import {
 import { toast } from 'sonner';
 import {
   deleteQuotation,
+  markQuotationRead,
   saveQuotationNotes,
   toggleQuotationArchived,
   updateQuotationStatus,
@@ -44,11 +45,27 @@ export function QuotationDetailActions({
   const [notes, setNotes] = useState<string>(quotation.adminNotes);
   const [copied, setCopied] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const readUpdateStarted = useRef(false);
 
   const [isUpdatingStatus, startStatusTransition] = useTransition();
   const [isSavingNotes, startNotesTransition] = useTransition();
   const [isArchiving, startArchiveTransition] = useTransition();
   const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    if (quotation.isRead || readUpdateStarted.current) return;
+    readUpdateStarted.current = true;
+
+    void markQuotationRead(quotation.id)
+      .then((result) => {
+        if (!result.success) {
+          toast.error(result.message);
+        }
+      })
+      .catch(() => {
+        toast.error('Unable to update read status.');
+      });
+  }, [quotation.id, quotation.isRead]);
 
   const phoneDigits = quotation.phone.replace(/\D/g, '');
   const whatsAppHref =
