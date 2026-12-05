@@ -8,6 +8,7 @@ import { connectDB } from '@/lib/db';
 import { cleanupReplacedImages } from '@/lib/media';
 import { parseSerializedImage } from '@/lib/media-constants';
 import { deriveTeamInitials } from '@/lib/team-themes';
+import { generateUniqueSlug } from '@/lib/slugify';
 import { createTeamMemberSchema, objectIdSchema } from '@/lib/validations';
 import { TeamMember } from '@/models/TeamMember';
 
@@ -20,10 +21,14 @@ export interface TeamActionResult {
 
 const moveDirectionSchema = z.enum(['up', 'down']);
 
-function revalidateTeamRoutes(): void {
+function revalidateTeamRoutes(slug?: string): void {
   revalidatePath('/dashboard/team');
   revalidatePath('/about');
   revalidatePath('/team');
+  if (slug) {
+    revalidatePath(`/team/${slug}`);
+  }
+  revalidatePath('/sitemap.xml');
   revalidatePath('/');
 }
 
@@ -135,8 +140,16 @@ export async function createTeamMember(
       };
     }
 
-    const created = await TeamMember.create(parsed.data);
-    revalidateTeamRoutes();
+    const uniqueSlug = await generateUniqueSlug(
+      TeamMember,
+      parsed.data.slug || parsed.data.fullName
+    );
+
+    const created = await TeamMember.create({
+      ...parsed.data,
+      slug: uniqueSlug,
+    });
+    revalidateTeamRoutes(uniqueSlug);
 
     return {
       success: true,
@@ -200,7 +213,15 @@ export async function updateTeamMember(
         }
       : null;
 
+    const previousSlug = existing.slug?.trim() || '';
+    const uniqueSlug = await generateUniqueSlug(
+      TeamMember,
+      parsed.data.slug || parsed.data.fullName,
+      { excludeId: existing._id }
+    );
+
     existing.fullName = parsed.data.fullName;
+    existing.slug = uniqueSlug;
     existing.roleTitle = parsed.data.roleTitle;
     existing.department = parsed.data.department;
     existing.specialtyTag = parsed.data.specialtyTag;
@@ -208,6 +229,20 @@ export async function updateTeamMember(
     existing.avatarTheme = parsed.data.avatarTheme;
     existing.photo = parsed.data.photo;
     existing.bio = parsed.data.bio;
+    existing.fullBio = parsed.data.fullBio;
+    existing.location = parsed.data.location;
+    existing.memberSince = parsed.data.memberSince;
+    existing.isVerified = parsed.data.isVerified;
+    existing.verifiedLabel = parsed.data.verifiedLabel;
+    existing.isAvailable = parsed.data.isAvailable;
+    existing.availabilityText = parsed.data.availabilityText;
+    existing.expertise = parsed.data.expertise;
+    existing.portfolioHighlights = parsed.data.portfolioHighlights;
+    existing.experienceStats = parsed.data.experienceStats;
+    existing.workExperience = parsed.data.workExperience;
+    existing.projectHistory = parsed.data.projectHistory;
+    existing.education = parsed.data.education;
+    existing.skills = parsed.data.skills;
     existing.socials = parsed.data.socials;
     existing.order = parsed.data.order;
     existing.isVisible = parsed.data.isVisible;
@@ -217,7 +252,10 @@ export async function updateTeamMember(
     // Cleanup replaced or removed Cloudinary photo (strictly zenvisoft/*)
     await cleanupReplacedImages(previousPhoto, parsed.data.photo);
 
-    revalidateTeamRoutes();
+    if (previousSlug && previousSlug !== uniqueSlug) {
+      revalidateTeamRoutes(previousSlug);
+    }
+    revalidateTeamRoutes(uniqueSlug);
 
     return {
       success: true,
@@ -263,7 +301,7 @@ export async function deleteTeamMember(id: string): Promise<TeamActionResult> {
       await deleteImage(publicId).catch(() => undefined);
     }
 
-    revalidateTeamRoutes();
+    revalidateTeamRoutes(deleted.slug || undefined);
 
     return {
       success: true,
@@ -309,7 +347,7 @@ export async function toggleTeamVisibility(
     member.isVisible = !member.isVisible;
     await member.save();
 
-    revalidateTeamRoutes();
+    revalidateTeamRoutes(member.slug || undefined);
 
     return {
       success: true,

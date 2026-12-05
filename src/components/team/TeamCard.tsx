@@ -1,5 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import {
   FacebookIcon,
   GithubIcon,
@@ -12,14 +14,12 @@ import { cn } from '@/lib/utils';
 
 export interface TeamCardProps {
   member: PublicTeamMemberDTO;
-  featured?: boolean;
   /** Used in the admin form live preview so arbitrary unsaved URLs never error */
   unoptimizedPreview?: boolean;
 }
 
 export function TeamCard({
   member,
-  featured = false,
   unoptimizedPreview = false,
 }: TeamCardProps) {
   const theme = getAvatarThemeConfig(member.avatarTheme);
@@ -27,6 +27,11 @@ export function TeamCard({
   const displayRole = member.roleTitle || 'Role Title';
   const hasPhoto = Boolean(member.photoUrl?.trim());
   const bioText = member.bio?.trim() || '';
+  const profileSlug = member.slug?.trim() || member.id;
+  const profileHref =
+    !unoptimizedPreview && profileSlug && profileSlug !== 'preview'
+      ? `/team/${encodeURIComponent(profileSlug)}`
+      : null;
 
   const socialItems = [
     member.socials.linkedin
@@ -52,100 +57,115 @@ export function TeamCard({
       : null,
   ].filter((item): item is NonNullable<typeof item> => item !== null);
 
-  return (
-    <article
-      className={cn(
-        'group rounded-3xl border border-zinc-200/80 bg-white overflow-hidden flex flex-col h-full shadow-xs hover:-translate-y-1 hover:shadow-lg hover:border-[#01163B]/25 focus-within:ring-2 focus-within:ring-[#01163B]/35 focus-within:ring-offset-2 transition-all duration-300',
-        featured && 'sm:flex-row lg:flex-col xl:flex-row'
-      )}
-    >
-      {/* Portrait / Initials Avatar Media — fixed 4:5 aspect ratio for every member */}
+  const mediaContent = hasPhoto ? (
+    <Image
+      src={member.photoUrl}
+      alt={displayName}
+      fill
+      loading="lazy"
+      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+      unoptimized={
+        unoptimizedPreview || !isNextOptimizableImage(member.photoUrl)
+      }
+      className="h-full w-full object-cover object-top lg:group-hover:scale-105 transition-transform duration-500 ease-out"
+    />
+  ) : (
+    <div className="absolute inset-0 flex flex-col items-center justify-center p-6 select-none">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_60%)]" />
       <div
         className={cn(
-          'relative overflow-hidden shrink-0 aspect-[4/5]',
-          theme.gradientClass,
-          featured
-            ? 'w-full rounded-t-3xl sm:w-56 sm:rounded-t-none sm:rounded-l-3xl lg:w-full lg:rounded-t-3xl lg:rounded-bl-none xl:w-60 xl:rounded-t-none xl:rounded-l-3xl'
-            : 'w-full rounded-t-3xl'
+          'relative w-24 h-24 rounded-3xl bg-white/12 border backdrop-blur-md flex items-center justify-center shadow-2xl ring-4',
+          theme.ringClass,
+          theme.textClass
         )}
       >
-        {hasPhoto ? (
-          <Image
-            src={member.photoUrl}
-            alt={displayName}
-            fill
-            loading="lazy"
-            sizes={
-              featured
-                ? '(max-width: 640px) 100vw, (max-width: 1024px) 240px, 320px'
-                : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw'
-            }
-            unoptimized={
-              unoptimizedPreview || !isNextOptimizableImage(member.photoUrl)
-            }
-            className="object-cover object-top lg:group-hover:scale-105 transition-transform duration-500 ease-out"
-          />
-        ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 select-none">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_60%)]" />
-            <div
-              className={cn(
-                'relative w-24 h-24 rounded-3xl bg-white/12 border backdrop-blur-md flex items-center justify-center shadow-2xl ring-4 lg:group-hover:scale-105 transition-transform duration-500 ease-out',
-                theme.ringClass,
-                theme.textClass
-              )}
-            >
-              <span className="text-3xl font-black tracking-wider uppercase">
-                {member.initials || 'ZV'}
-              </span>
-            </div>
-          </div>
-        )}
+        <span className="text-3xl font-black tracking-wider uppercase">
+          {member.initials || 'ZV'}
+        </span>
       </div>
+    </div>
+  );
 
-      {/* Member Info Body */}
-      <div className="p-6 flex-1 flex flex-col min-w-0">
-        <div className="flex flex-col gap-2 min-w-0">
-          <div>
-            <h3 className="text-lg font-semibold text-zinc-900 leading-snug break-words">
-              {displayName}
-            </h3>
-            <p className="text-sm font-semibold text-blue-600 mt-0.5 break-words">
-              {displayRole}
-            </p>
-          </div>
-
-          {member.specialtyTag && (
-            <span className="inline-flex w-fit max-w-full items-center px-2.5 py-1 rounded-lg bg-[#01163B]/[0.06] text-[#01163B] text-[11px] font-semibold">
-              <span className="truncate">{member.specialtyTag}</span>
-            </span>
+  return (
+    <article className="group flex min-w-0 h-full w-full flex-col break-words border border-solid border-gray-300 bg-white p-6 pb-4 lg:px-4 lg:pt-4 xl:px-6 xl:pt-6 text-sm leading-2 text-gray-700 shadow-xs hover:-translate-y-1 hover:shadow-md hover:border-blue-300/80 transition-all duration-300">
+      {profileHref ? (
+        <Link
+          href={profileHref}
+          aria-label={`View ${displayName} profile`}
+          className={cn(
+            'relative aspect-square w-full overflow-hidden block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2',
+            theme.gradientClass
           )}
-
-          {bioText && (
-            <p
-              title={bioText}
-              className="text-sm text-gray-600 leading-relaxed line-clamp-3 min-h-[4.25rem] mt-1 break-words overflow-hidden"
-            >
-              {bioText}
-            </p>
+        >
+          {mediaContent}
+        </Link>
+      ) : (
+        <div
+          className={cn(
+            'relative aspect-square w-full overflow-hidden',
+            theme.gradientClass
           )}
+        >
+          {mediaContent}
         </div>
+      )}
 
-        {/* Social Links pinned to bottom */}
-        {socialItems.length > 0 && (
-          <div className="mt-auto pt-4 border-t border-zinc-100 flex flex-wrap items-center gap-2.5">
-            {socialItems.map(({ href, label, Icon }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                className="w-10 h-10 min-w-10 min-h-10 rounded-full border border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-[#01163B] hover:border-[#01163B] hover:text-white inline-flex items-center justify-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
+      <div className="mt-6 flex min-w-0 flex-1 flex-col">
+        <h3 className="text-base font-semibold text-blue-600 break-words">
+          {profileHref ? (
+            <Link
+              href={profileHref}
+              className="hover:text-[#01163B] hover:underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] rounded-xs"
+            >
+              {displayName}
+            </Link>
+          ) : (
+            displayName
+          )}
+        </h3>
+        <p className="mt-2 text-sm text-gray-700 break-words">{displayRole}</p>
+
+        {member.specialtyTag && (
+          <span className="mt-2 inline-flex w-fit max-w-full items-center px-2.5 py-1 rounded-lg bg-[#01163B]/[0.06] text-[#01163B] text-[11px] font-semibold">
+            <span className="truncate">{member.specialtyTag}</span>
+          </span>
+        )}
+
+        {bioText && (
+          <p
+            title={bioText}
+            className="mt-2 text-sm text-gray-600 leading-relaxed line-clamp-2 break-words"
+          >
+            {bioText}
+          </p>
+        )}
+
+        {(socialItems.length > 0 || profileHref) && (
+          <div className="mt-auto pt-4 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {socialItems.map(({ href, label, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="w-8 h-8 min-w-8 min-h-8 rounded-full border border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-[#01163B] hover:border-[#01163B] hover:text-white inline-flex items-center justify-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
+                >
+                  <Icon className="w-4 h-4" />
+                </a>
+              ))}
+            </div>
+
+            {profileHref && (
+              <Link
+                href={profileHref}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#01163B] hover:text-blue-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] rounded-md px-1 py-0.5 ml-auto"
               >
-                <Icon className="w-4 h-4" />
-              </a>
-            ))}
+                <span>View profile</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            )}
           </div>
         )}
       </div>

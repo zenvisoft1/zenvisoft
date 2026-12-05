@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getPublishedProjects } from '@/app/actions/projects';
 import { getAllBlogArticles } from '@/data/blog';
 import { getPublishedServices } from '@/lib/data/services';
+import { getVisibleTeam } from '@/lib/data/team';
 import { FALLBACK_PUBLIC_SERVICES } from '@/lib/fallback-services';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -10,9 +11,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'http://localhost:3000';
 
   const now = new Date();
-  const [publishedServices, publishedProjects] = await Promise.all([
+  const [publishedServices, publishedProjects, visibleTeam] = await Promise.all([
     getPublishedServices(),
     getPublishedProjects(),
+    getVisibleTeam(),
   ]);
   const servicesForMap =
     publishedServices.length > 0
@@ -109,11 +111,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   );
 
+  const teamRoutes: MetadataRoute.Sitemap = visibleTeam.map((member) => ({
+    url: `${siteUrl}/team/${encodeURIComponent(member.slug || member.id)}`,
+    lastModified: now,
+    changeFrequency: 'monthly',
+    priority: 0.65,
+  }));
+
   return [
     ...staticRoutes,
     ...serviceRoutes,
     ...caseStudyRoutes,
     ...blogRoutes,
+    ...teamRoutes,
   ];
 }
 

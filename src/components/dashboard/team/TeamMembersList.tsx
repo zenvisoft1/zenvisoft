@@ -6,6 +6,7 @@ import Link from 'next/link';
 import {
   ArrowDown,
   ArrowUp,
+  ExternalLink,
   Eye,
   EyeOff,
   Pencil,
@@ -268,6 +269,22 @@ export function TeamMembersList({ members }: TeamMembersListProps) {
                 {/* Actions */}
                 <td className="px-5 py-4 text-right">
                   <div className="inline-flex items-center justify-end gap-2">
+                    {member.isVisible && (
+                      <a
+                        href={`/team/${encodeURIComponent(member.slug || member.id)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`View ${member.fullName} public profile`}
+                        className="h-8 px-2.5 rounded-lg border border-console-border bg-console-surface hover:bg-white/[0.06] text-xs font-semibold text-blue-300 inline-flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                      >
+                        <ExternalLink
+                          className="w-3.5 h-3.5"
+                          aria-hidden="true"
+                        />
+                        <span>View</span>
+                      </a>
+                    )}
+
                     <Link
                       href={`/dashboard/team/${member.id}/edit`}
                       className="h-8 px-3 rounded-lg border border-console-border bg-console-surface hover:bg-white/[0.06] text-xs font-semibold text-slate-200 inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
@@ -374,6 +391,22 @@ export function TeamMembersList({ members }: TeamMembersListProps) {
                 </div>
 
                 <div className="inline-flex items-center gap-2">
+                  {member.isVisible && (
+                    <a
+                      href={`/team/${encodeURIComponent(member.slug || member.id)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`View ${member.fullName} public profile`}
+                      className="h-8 px-2.5 rounded-lg border border-console-border bg-console-surface text-xs font-semibold text-blue-300 inline-flex items-center gap-1"
+                    >
+                      <ExternalLink
+                        className="w-3.5 h-3.5"
+                        aria-hidden="true"
+                      />
+                      <span>View</span>
+                    </a>
+                  )}
+
                   <Link
                     href={`/dashboard/team/${member.id}/edit`}
                     className="h-8 px-3 rounded-lg border border-console-border bg-console-surface text-xs font-semibold text-slate-200 inline-flex items-center gap-1.5"

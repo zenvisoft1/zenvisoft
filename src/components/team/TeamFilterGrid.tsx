@@ -82,28 +82,21 @@ export function TeamFilterGrid({
               Leadership
             </p>
           )}
-          <div
-            className={cn(
-              'grid grid-cols-1 auto-rows-fr gap-7',
-              leadershipMembers.length === 1
-                ? 'max-w-2xl mx-auto'
-                : 'lg:grid-cols-2'
-            )}
-          >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {leadershipMembers.map((member, idx) => (
               <Reveal
                 key={member.id}
                 className="h-full"
                 delay={Math.min(idx * 0.06, 0.18)}
               >
-                <TeamCard member={member} featured />
+                <TeamCard member={member} />
               </Reveal>
             ))}
           </div>
         </div>
       )}
 
-      {/* Standard 1/2/3/4-Column Team Grid */}
+      {/* Responsive Team Grid */}
       {regularMembers.length > 0 && (
         <div className="space-y-4">
           {leadershipMembers.length > 0 && activeDepartment === 'All' && (
@@ -111,7 +104,7 @@ export function TeamFilterGrid({
               Engineering, Design &amp; Growth
             </p>
           )}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 auto-rows-fr gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {regularMembers.map((member, idx) => (
               <Reveal
                 key={member.id}
