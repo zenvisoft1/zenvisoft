@@ -2,7 +2,8 @@
 
 import React, { useActionState, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Eye, EyeOff, Loader2, Shield } from 'lucide-react';
+import Image from 'next/image';
+import { ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { loginAction, type LoginActionState } from '@/app/actions/auth';
 
@@ -28,11 +29,14 @@ export function LoginForm({ from = '/dashboard' }: { from?: string }) {
     <div className="w-full max-w-md rounded-2xl border border-slate-800/80 bg-[#040d21]/95 backdrop-blur-xl p-8 shadow-2xl shadow-black/50">
       {/* Brand Header */}
       <div className="flex flex-col items-center text-center gap-2 mb-8">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1d4ed8] to-[#2563eb] text-white flex items-center justify-center shadow-lg shadow-blue-600/25 mb-1">
-          <Shield className="w-5 h-5" aria-hidden="true" />
-        </div>
-        <div className="text-2xl font-black tracking-tight text-white">
-          Zenvi<span className="text-blue-400">soft</span>
+        <div className="w-56 h-14 rounded-lg bg-white overflow-hidden mb-1">
+          <Image
+            src="/logo.jpeg"
+            alt="Zenvisoft"
+            width={1600}
+            height={893}
+            className="w-full h-full object-cover"
+          />
         </div>
         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-widest bg-blue-500/10 text-blue-300 border border-blue-500/20">
           Admin Console
