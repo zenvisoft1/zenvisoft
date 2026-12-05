@@ -38,9 +38,6 @@ export function LoginForm({ from = '/dashboard' }: { from?: string }) {
             className="w-full h-full object-cover"
           />
         </div>
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-widest bg-blue-500/10 text-blue-300 border border-blue-500/20">
-          Admin Console
-        </span>
       </div>
 
       <form action={formAction} className="flex flex-col gap-5" noValidate>
