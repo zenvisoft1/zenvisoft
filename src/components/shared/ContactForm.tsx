@@ -1,22 +1,25 @@
 'use client';
 
-import React, { useActionState, useEffect, useState } from 'react';
+import React, { useActionState, useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ChevronDown,
   Loader2,
   Send,
-  ShieldCheck,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   submitQuotation,
+  type QuotationFormValues,
   type QuotationSubmissionState,
 } from '@/app/actions/contact';
 import { issueFormTokenAction } from '@/app/actions/form-token';
 import { Button } from '@/components/ui/Button';
 import { WhatsappIcon } from '@/components/ui/SocialIcons';
 import { cn } from '@/lib/utils';
+import {
+  publicQuotationSubmissionSchema,
+} from '@/lib/validations/quotation';
 import { getWhatsAppLink } from '@/lib/whatsapp';
 import { useSiteSettings } from '@/providers/SettingsProvider';
 
@@ -51,19 +54,56 @@ const TIMELINE_OPTIONS = [
   'Flexible',
 ];
 
-const BASE_FIELD_CLASS =
-  'w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 text-sm placeholder:text-zinc-400 focus:outline-none focus:border-[#01163B] focus:ring-2 focus:ring-[#01163B]/20 focus-visible:outline-none focus-visible:border-[#01163B] focus-visible:ring-2 focus-visible:ring-[#01163B]/30 transition-colors';
+const FIELD_ORDER: Array<keyof QuotationFormValues> = [
+  'fullName',
+  'email',
+  'company',
+  'phone',
+  'service',
+  'budget',
+  'timeline',
+  'referenceLink',
+  'details',
+];
 
-const INPUT_CLASS = `${BASE_FIELD_CLASS} h-12 text-zinc-900 truncate`;
+const FIELD_DOM_IDS: Partial<Record<keyof QuotationFormValues, string>> = {
+  fullName: 'contact-fullName',
+  email: 'contact-email',
+  company: 'contact-company',
+  phone: 'contact-phone',
+  service: 'contact-service',
+  budget: 'contact-budget',
+  timeline: 'contact-timeline',
+  referenceLink: 'contact-referenceLink',
+  details: 'contact-details',
+};
+
+const LABEL_CLASS = 'text-[13px] font-medium text-gray-800';
+
+const BASE_FIELD_CLASS =
+  'w-full bg-white border border-zinc-200 rounded-xl px-4 text-[15px] text-zinc-900 placeholder:text-gray-400 outline-none focus:outline-none focus:border-[#01163B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B]/25 disabled:bg-zinc-50 disabled:text-zinc-500 disabled:cursor-not-allowed transition-colors';
+
+const INPUT_CLASS = `${BASE_FIELD_CLASS} h-12 truncate`;
+
+function sanitizeTimezoneClient(raw?: string): string {
+  if (!raw) return '';
+  return raw.replace(/[^A-Za-z0-9/_+-]/g, '').slice(0, 64);
+}
+
+type FieldErrorsMap = Partial<Record<keyof QuotationFormValues, string>>;
 
 interface SelectFieldProps {
   id: string;
-  name: string;
+  name: keyof QuotationFormValues;
   label: string;
   placeholder: string;
   options: string[];
   required?: boolean;
-  defaultValue?: string;
+  value: string;
+  onChange: (value: string) => void;
+  onBlur: () => void;
+  disabled?: boolean;
+  helperText?: string;
   error?: string;
 }
 
@@ -74,15 +114,21 @@ function SelectField({
   placeholder,
   options,
   required = false,
-  defaultValue = '',
+  value,
+  onChange,
+  onBlur,
+  disabled = false,
+  helperText,
   error,
 }: SelectFieldProps) {
-  const [selected, setSelected] = useState<string>(defaultValue);
-  const errorId = `error-${name}`;
+  const helperId = helperText ? `helper-${name}` : undefined;
+  const errorId = error ? `error-${name}` : undefined;
+  const describedBy =
+    [helperId, errorId].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-xs font-semibold text-zinc-700">
+    <div className="flex flex-col gap-1.5 min-w-0">
+      <label htmlFor={id} className={LABEL_CLASS}>
         {label} {required && <span className="text-[#01163B]">*</span>}
       </label>
       <div className="relative">
@@ -90,17 +136,20 @@ function SelectField({
           id={id}
           name={name}
           required={required}
-          value={selected}
-          onChange={(e) => setSelected(e.target.value)}
+          value={value}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={onBlur}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={describedBy}
           className={cn(
             BASE_FIELD_CLASS,
             'h-12 pr-10 appearance-none truncate cursor-pointer',
-            selected === '' ? 'text-zinc-400' : 'text-zinc-900'
+            value === '' ? 'text-gray-400' : 'text-zinc-900',
+            error && 'border-red-500 focus:border-red-600 focus-visible:ring-red-500/20'
           )}
         >
-          <option value="" disabled className="text-zinc-400">
+          <option value="" disabled className="text-gray-400">
             {placeholder}
           </option>
           {options.map((opt) => (
@@ -114,6 +163,11 @@ function SelectField({
           aria-hidden="true"
         />
       </div>
+      {helperText && (
+        <p id={helperId} className="text-xs text-zinc-500">
+          {helperText}
+        </p>
+      )}
       {error && (
         <p id={errorId} role="alert" className="text-xs text-red-600">
           {error}
@@ -139,41 +193,166 @@ export function ContactForm({
     submitQuotation,
     INITIAL_STATE
   );
-  const [renderCycle, setRenderCycle] = useState(0);
   const [isConfirmed, setIsConfirmed] = useState(false);
   const [formStartToken, setFormStartToken] =
     useState<string>(initialFormToken);
+
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [company, setCompany] = useState('');
+  const [phone, setPhone] = useState('');
+  const [service, setService] = useState(initialService);
+  const [budget, setBudget] = useState('');
+  const [timeline, setTimeline] = useState('');
+  const [referenceLink, setReferenceLink] = useState('');
+  const [timezone, setTimezone] = useState('');
+  const [details, setDetails] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrorsMap>({});
+
+  const formRef = useRef<HTMLFormElement | null>(null);
 
   const resolvedServiceOptions =
     serviceOptions && serviceOptions.length > 0
       ? serviceOptions
       : SERVICE_OPTIONS;
 
-  // Refresh signed start timestamp on mount so static pages always have a fresh per-visit token
+  // Detect visitor timezone and refresh signed start token on mount
   useEffect(() => {
     let active = true;
+
+    try {
+      const resolvedTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      setTimezone(sanitizeTimezoneClient(resolvedTz));
+    } catch {
+      // Ignore environments without Intl timezone support
+    }
+
     void issueFormTokenAction()
       .then((tok) => {
         if (active) setFormStartToken(tok);
       })
       .catch(() => undefined);
+
     return () => {
       active = false;
     };
   }, []);
 
   useEffect(() => {
-    if (!state.message) return;
+    setService(initialService);
+  }, [initialService]);
 
-    setRenderCycle((prev) => prev + 1);
+  const scrollToFirstError = (errorsObj: FieldErrorsMap) => {
+    const firstKey = FIELD_ORDER.find((key) => Boolean(errorsObj[key]));
+    if (!firstKey) return;
+    const domId = FIELD_DOM_IDS[firstKey];
+    if (!domId) return;
+    const el = document.getElementById(domId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.focus({ preventScroll: true });
+    }
+  };
+
+  // Sync Server Action result
+  useEffect(() => {
+    if (!state.message) return;
 
     if (state.success) {
       setIsConfirmed(true);
+      setFieldErrors({});
       toast.success(state.message);
     } else {
+      if (state.values) {
+        setFullName(state.values.fullName);
+        setEmail(state.values.email);
+        setCompany(state.values.company);
+        setPhone(state.values.phone);
+        setService(state.values.service);
+        setBudget(state.values.budget);
+        setTimeline(state.values.timeline);
+        setReferenceLink(state.values.referenceLink);
+        setDetails(state.values.details);
+      }
+
+      if (state.fieldErrors) {
+        const mapped: FieldErrorsMap = {};
+        for (const [k, msgs] of Object.entries(state.fieldErrors)) {
+          if (msgs && msgs[0]) {
+            mapped[k as keyof QuotationFormValues] = msgs[0];
+          }
+        }
+        setFieldErrors(mapped);
+        requestAnimationFrame(() => scrollToFirstError(mapped));
+      }
+
       toast.error(state.message);
     }
   }, [state]);
+
+  const validateSingleField = (
+    field: keyof QuotationFormValues,
+    value: string
+  ) => {
+    const fieldSchema = publicQuotationSubmissionSchema.shape[field];
+    if (!fieldSchema) return;
+    const res = fieldSchema.safeParse(value);
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      if (res.success) {
+        delete next[field];
+      } else {
+        next[field] = res.error.issues[0]?.message || 'Invalid value.';
+      }
+      return next;
+    });
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const payload = {
+      fullName,
+      email,
+      company,
+      phone,
+      service,
+      budget,
+      timeline,
+      referenceLink,
+      timezone,
+      details,
+    };
+
+    const parsed = publicQuotationSubmissionSchema.safeParse(payload);
+    if (!parsed.success) {
+      e.preventDefault();
+      const nextErrors: FieldErrorsMap = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0] as keyof QuotationFormValues | undefined;
+        if (key && !nextErrors[key]) {
+          nextErrors[key] = issue.message;
+        }
+      }
+      setFieldErrors(nextErrors);
+      scrollToFirstError(nextErrors);
+      toast.error(
+        parsed.error.issues[0]?.message ||
+          'Please review the highlighted fields and try again.'
+      );
+    }
+  };
+
+  const resetFormFields = () => {
+    setFullName('');
+    setEmail('');
+    setCompany('');
+    setPhone('');
+    setService(initialService);
+    setBudget('');
+    setTimeline('');
+    setReferenceLink('');
+    setDetails('');
+    setFieldErrors({});
+  };
 
   if (isConfirmed) {
     return (
@@ -201,7 +380,7 @@ export function ContactForm({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Chat with ${companyName} on WhatsApp (opens in a new tab)`}
-            className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-full bg-gradient-to-r from-[#01163B] via-[#092b6d] to-[#01163B] text-white text-sm font-semibold shadow-md shadow-[#01163B]/20 hover:shadow-lg transition-all w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
+            className="inline-flex items-center justify-center gap-2 min-h-12 px-7 rounded-full bg-gradient-to-r from-[#01163B] via-[#092b6d] to-[#01163B] text-white text-sm font-semibold shadow-md shadow-[#01163B]/20 hover:shadow-lg transition-all w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
           >
             <WhatsappIcon className="w-4 h-4 shrink-0" />
             <span>Chat on WhatsApp</span>
@@ -210,12 +389,13 @@ export function ContactForm({
           <button
             type="button"
             onClick={() => {
+              resetFormFields();
               setIsConfirmed(false);
               void issueFormTokenAction()
                 .then((tok) => setFormStartToken(tok))
                 .catch(() => undefined);
             }}
-            className="h-12 px-5 rounded-full border border-zinc-200 bg-white hover:bg-zinc-50 text-xs sm:text-sm font-semibold text-zinc-700 transition-colors cursor-pointer w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B]"
+            className="min-h-12 px-5 rounded-full border border-zinc-200 bg-white hover:bg-zinc-50 text-xs sm:text-sm font-semibold text-zinc-700 transition-colors cursor-pointer w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
           >
             Submit another inquiry
           </button>
@@ -224,32 +404,34 @@ export function ContactForm({
     );
   }
 
-  const values = state.values;
-  const errors = state.fieldErrors;
+  const trimmedDetailsLen = details.trim().length;
+  const detailsCharsNeeded = Math.max(0, 20 - trimmedDetailsLen);
 
   return (
     <form
-      key={renderCycle}
+      ref={formRef}
       action={formAction}
+      onSubmit={handleSubmit}
       className="flex flex-col gap-6"
       noValidate
     >
       <div className="flex flex-col gap-1.5">
-        <h3 className="text-xl font-bold text-zinc-900">
-          Tell us about your idea
+        <h3 className="text-xl sm:text-2xl font-bold text-zinc-900">
+          Request your free estimate
         </h3>
         <p className="text-xs sm:text-sm text-zinc-500">
           Fill in the details below and our team will respond within 24 hours.
         </p>
       </div>
 
-      {/* Signed Form Start Time Token */}
+      {/* Signed Form Start Time Token & Detected Timezone */}
       <input
         type="hidden"
         name="formStartToken"
         value={formStartToken}
         readOnly
       />
+      <input type="hidden" name="timezone" value={timezone} readOnly />
 
       {/* Hidden Honeypot Field */}
       <div className="hidden" aria-hidden="true">
@@ -263,203 +445,348 @@ export function ContactForm({
         />
       </div>
 
-      {/* Row 1: Full Name + Work Email (2 columns on md+, 1 on mobile) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="flex flex-col gap-2">
-          <label
-            htmlFor="contact-fullName"
-            className="text-xs font-semibold text-zinc-700"
-          >
-            Full Name <span className="text-[#01163B]">*</span>
-          </label>
-          <input
-            id="contact-fullName"
-            name="fullName"
-            type="text"
-            required
-            defaultValue={values?.fullName ?? ''}
-            placeholder="Jane Cooper"
-            aria-invalid={Boolean(errors?.fullName)}
-            aria-describedby={errors?.fullName ? 'error-fullName' : undefined}
-            className={INPUT_CLASS}
-          />
-          {errors?.fullName?.[0] && (
-            <p id="error-fullName" role="alert" className="text-xs text-red-600">
-              {errors.fullName[0]}
-            </p>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label
-            htmlFor="contact-email"
-            className="text-xs font-semibold text-zinc-700"
-          >
-            Work Email <span className="text-[#01163B]">*</span>
-          </label>
-          <input
-            id="contact-email"
-            name="email"
-            type="email"
-            required
-            defaultValue={values?.email ?? ''}
-            placeholder="jane@company.com"
-            aria-invalid={Boolean(errors?.email)}
-            aria-describedby={errors?.email ? 'error-email' : undefined}
-            className={INPUT_CLASS}
-          />
-          {errors?.email?.[0] && (
-            <p id="error-email" role="alert" className="text-xs text-red-600">
-              {errors.email[0]}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Row 2: Company / Organization + Phone / WhatsApp (2 columns on md+) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="flex flex-col gap-2">
-          <label
-            htmlFor="contact-company"
-            className="text-xs font-semibold text-zinc-700"
-          >
-            Company / Organization
-          </label>
-          <input
-            id="contact-company"
-            name="company"
-            type="text"
-            defaultValue={values?.company ?? ''}
-            placeholder="Acme Inc."
-            aria-invalid={Boolean(errors?.company)}
-            aria-describedby={errors?.company ? 'error-company' : undefined}
-            className={INPUT_CLASS}
-          />
-          {errors?.company?.[0] && (
-            <p id="error-company" role="alert" className="text-xs text-red-600">
-              {errors.company[0]}
-            </p>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label
-            htmlFor="contact-phone"
-            className="text-xs font-semibold text-zinc-700"
-          >
-            Phone / WhatsApp
-          </label>
-          <input
-            id="contact-phone"
-            name="phone"
-            type="tel"
-            defaultValue={values?.phone ?? ''}
-            placeholder="+44 20 7946 0958"
-            aria-invalid={Boolean(errors?.phone)}
-            aria-describedby={errors?.phone ? 'error-phone' : undefined}
-            className={INPUT_CLASS}
-          />
-          {errors?.phone?.[0] && (
-            <p id="error-phone" role="alert" className="text-xs text-red-600">
-              {errors.phone[0]}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Row 3: Service Required (full width) */}
-      <SelectField
-        id="contact-service"
-        name="service"
-        label="Service Required"
-        placeholder="Select a service"
-        options={resolvedServiceOptions}
-        required
-        defaultValue={values?.service ?? initialService}
-        error={errors?.service?.[0]}
-      />
-
-      {/* Row 4: Investment Range + Expected Timeline (2 columns on md+) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <SelectField
-          id="contact-budget"
-          name="budget"
-          label="Investment Range"
-          placeholder="Select a range"
-          options={BUDGET_OPTIONS}
-          defaultValue={values?.budget ?? ''}
-          error={errors?.budget?.[0]}
-        />
-
-        <SelectField
-          id="contact-timeline"
-          name="timeline"
-          label="Expected Timeline"
-          placeholder="When do you need it?"
-          options={TIMELINE_OPTIONS}
-          defaultValue={values?.timeline ?? ''}
-          error={errors?.timeline?.[0]}
-        />
-      </div>
-
-      {/* Row 5: Your Requirements textarea (full width, min-h-[140px], resize-none) */}
-      <div className="flex flex-col gap-2">
-        <label
-          htmlFor="contact-details"
-          className="text-xs font-semibold text-zinc-700"
-        >
-          Your Requirements <span className="text-[#01163B]">*</span>
-        </label>
-        <textarea
-          id="contact-details"
-          name="details"
-          required
-          maxLength={3000}
-          defaultValue={values?.details ?? ''}
-          placeholder="Tell us what you want to build, the problem it solves, who will use it, and any features or references you have in mind."
-          aria-invalid={Boolean(errors?.details)}
-          aria-describedby={errors?.details ? 'error-details' : undefined}
-          className={cn(
-            BASE_FIELD_CLASS,
-            'py-3 text-zinc-900 min-h-[140px] resize-none'
-          )}
-        />
-        {errors?.details?.[0] && (
-          <p id="error-details" role="alert" className="text-xs text-red-600">
-            {errors.details[0]}
-          </p>
-        )}
-      </div>
-
-      {/* Submit Button */}
-      <Button
-        type="submit"
-        variant="gradient"
-        size="lg"
+      <fieldset
         disabled={isPending}
-        fullWidth
+        className="flex flex-col gap-6 min-w-0 border-0 p-0 m-0"
       >
-        {isPending ? (
-          <>
-            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-            <span>Submitting...</span>
-          </>
-        ) : (
-          <>
-            <span>Get a Free Estimate</span>
-            <Send className="w-4 h-4 ml-1" aria-hidden="true" />
-          </>
-        )}
-      </Button>
+        {/* Row 1: Full Name + Work Email */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label htmlFor="contact-fullName" className={LABEL_CLASS}>
+              Full Name <span className="text-[#01163B]">*</span>
+            </label>
+            <input
+              id="contact-fullName"
+              name="fullName"
+              type="text"
+              required
+              autoComplete="name"
+              value={fullName}
+              onChange={(e) => {
+                const v = e.target.value;
+                setFullName(v);
+                if (fieldErrors.fullName) validateSingleField('fullName', v);
+              }}
+              onBlur={() => validateSingleField('fullName', fullName)}
+              placeholder="Jane Cooper"
+              aria-invalid={Boolean(fieldErrors.fullName)}
+              aria-describedby={
+                fieldErrors.fullName ? 'error-fullName' : undefined
+              }
+              className={cn(
+                INPUT_CLASS,
+                fieldErrors.fullName &&
+                  'border-red-500 focus:border-red-600 focus-visible:ring-red-500/20'
+              )}
+            />
+            {fieldErrors.fullName && (
+              <p
+                id="error-fullName"
+                role="alert"
+                className="text-xs text-red-600"
+              >
+                {fieldErrors.fullName}
+              </p>
+            )}
+          </div>
 
-      {/* Confidentiality & NDA Helper Text */}
-      <div className="flex items-center justify-center gap-1.5 text-xs text-zinc-500 pt-1">
-        <ShieldCheck
-          className="w-3.5 h-3.5 text-emerald-600 shrink-0"
-          aria-hidden="true"
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label htmlFor="contact-email" className={LABEL_CLASS}>
+              Work Email <span className="text-[#01163B]">*</span>
+            </label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => {
+                const v = e.target.value;
+                setEmail(v);
+                if (fieldErrors.email) validateSingleField('email', v);
+              }}
+              onBlur={() => validateSingleField('email', email)}
+              placeholder="jane@company.com"
+              aria-invalid={Boolean(fieldErrors.email)}
+              aria-describedby={fieldErrors.email ? 'error-email' : undefined}
+              className={cn(
+                INPUT_CLASS,
+                fieldErrors.email &&
+                  'border-red-500 focus:border-red-600 focus-visible:ring-red-500/20'
+              )}
+            />
+            {fieldErrors.email && (
+              <p id="error-email" role="alert" className="text-xs text-red-600">
+                {fieldErrors.email}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Row 2: Company / Organization + Phone / WhatsApp */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label htmlFor="contact-company" className={LABEL_CLASS}>
+              Company / Organization
+            </label>
+            <input
+              id="contact-company"
+              name="company"
+              type="text"
+              autoComplete="organization"
+              value={company}
+              onChange={(e) => {
+                const v = e.target.value;
+                setCompany(v);
+                if (fieldErrors.company) validateSingleField('company', v);
+              }}
+              onBlur={() => validateSingleField('company', company)}
+              placeholder="Acme Inc."
+              aria-invalid={Boolean(fieldErrors.company)}
+              aria-describedby={
+                fieldErrors.company ? 'error-company' : undefined
+              }
+              className={cn(
+                INPUT_CLASS,
+                fieldErrors.company &&
+                  'border-red-500 focus:border-red-600 focus-visible:ring-red-500/20'
+              )}
+            />
+            {fieldErrors.company && (
+              <p
+                id="error-company"
+                role="alert"
+                className="text-xs text-red-600"
+              >
+                {fieldErrors.company}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label htmlFor="contact-phone" className={LABEL_CLASS}>
+              Phone / WhatsApp
+            </label>
+            <input
+              id="contact-phone"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={phone}
+              onChange={(e) => {
+                const v = e.target.value;
+                setPhone(v);
+                if (fieldErrors.phone) validateSingleField('phone', v);
+              }}
+              onBlur={() => validateSingleField('phone', phone)}
+              placeholder="+44 20 7946 0958"
+              aria-invalid={Boolean(fieldErrors.phone)}
+              aria-describedby={
+                fieldErrors.phone ? 'helper-phone error-phone' : 'helper-phone'
+              }
+              className={cn(
+                INPUT_CLASS,
+                fieldErrors.phone &&
+                  'border-red-500 focus:border-red-600 focus-visible:ring-red-500/20'
+              )}
+            />
+            <p id="helper-phone" className="text-xs text-zinc-500">
+              Include country code
+            </p>
+            {fieldErrors.phone && (
+              <p id="error-phone" role="alert" className="text-xs text-red-600">
+                {fieldErrors.phone}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Row 3: Service Required */}
+        <SelectField
+          id="contact-service"
+          name="service"
+          label="Service Required"
+          placeholder="Select a service"
+          options={resolvedServiceOptions}
+          required
+          value={service}
+          disabled={isPending}
+          onChange={(v) => {
+            setService(v);
+            if (fieldErrors.service) validateSingleField('service', v);
+          }}
+          onBlur={() => validateSingleField('service', service)}
+          error={fieldErrors.service}
         />
-        <span>Your information is confidential. NDA available on request.</span>
-      </div>
+
+        {/* Row 4: Investment Range + Expected Timeline */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <SelectField
+            id="contact-budget"
+            name="budget"
+            label="Investment Range"
+            placeholder="Select a range"
+            options={BUDGET_OPTIONS}
+            value={budget}
+            disabled={isPending}
+            onChange={(v) => {
+              setBudget(v);
+              if (fieldErrors.budget) validateSingleField('budget', v);
+            }}
+            onBlur={() => validateSingleField('budget', budget)}
+            helperText="Approximate, in USD"
+            error={fieldErrors.budget}
+          />
+
+          <SelectField
+            id="contact-timeline"
+            name="timeline"
+            label="Expected Timeline"
+            placeholder="When do you need it?"
+            options={TIMELINE_OPTIONS}
+            value={timeline}
+            disabled={isPending}
+            onChange={(v) => {
+              setTimeline(v);
+              if (fieldErrors.timeline) validateSingleField('timeline', v);
+            }}
+            onBlur={() => validateSingleField('timeline', timeline)}
+            error={fieldErrors.timeline}
+          />
+        </div>
+
+        {/* Row 5: Reference Link */}
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label htmlFor="contact-referenceLink" className={LABEL_CLASS}>
+              Website or reference link (optional)
+            </label>
+            <input
+              id="contact-referenceLink"
+              name="referenceLink"
+              type="url"
+              inputMode="url"
+              autoComplete="url"
+              value={referenceLink}
+              onChange={(e) => {
+                const v = e.target.value;
+                setReferenceLink(v);
+                if (fieldErrors.referenceLink) {
+                  validateSingleField('referenceLink', v);
+                }
+              }}
+              onBlur={() => validateSingleField('referenceLink', referenceLink)}
+              placeholder="https://example.com"
+              aria-invalid={Boolean(fieldErrors.referenceLink)}
+              aria-describedby={
+                fieldErrors.referenceLink ? 'error-referenceLink' : undefined
+              }
+              className={cn(
+                INPUT_CLASS,
+                fieldErrors.referenceLink &&
+                  'border-red-500 focus:border-red-600 focus-visible:ring-red-500/20'
+              )}
+            />
+            {fieldErrors.referenceLink && (
+              <p
+                id="error-referenceLink"
+                role="alert"
+                className="text-xs text-red-600"
+              >
+                {fieldErrors.referenceLink}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Row 6: Your Requirements textarea */}
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="contact-details" className={LABEL_CLASS}>
+              Your Requirements <span className="text-[#01163B]">*</span>
+            </label>
+            <span
+              className={cn(
+                'text-xs font-medium tabular-nums',
+                details.length > 2800 ? 'text-amber-600' : 'text-zinc-500'
+              )}
+            >
+              {details.length} / 3000
+            </span>
+          </div>
+
+          <textarea
+            id="contact-details"
+            name="details"
+            required
+            maxLength={3000}
+            value={details}
+            onChange={(e) => {
+              const v = e.target.value;
+              setDetails(v);
+              if (fieldErrors.details) validateSingleField('details', v);
+            }}
+            onBlur={() => validateSingleField('details', details)}
+            placeholder="Tell us what you want to build, the problem it solves, who will use it, and any features or references you have in mind."
+            aria-invalid={Boolean(fieldErrors.details)}
+            aria-describedby={
+              [
+                detailsCharsNeeded > 0 ? 'hint-details' : undefined,
+                fieldErrors.details ? 'error-details' : undefined,
+              ]
+                .filter(Boolean)
+                .join(' ') || undefined
+            }
+            className={cn(
+              BASE_FIELD_CLASS,
+              'py-3 min-h-[140px] resize-none',
+              fieldErrors.details &&
+                'border-red-500 focus:border-red-600 focus-visible:ring-red-500/20'
+            )}
+          />
+
+          {detailsCharsNeeded > 0 && (
+            <p id="hint-details" className="text-xs text-zinc-500">
+              {trimmedDetailsLen === 0
+                ? 'Please share at least 20 characters so we can scope your request.'
+                : `${detailsCharsNeeded} more character${detailsCharsNeeded === 1 ? '' : 's'} needed (minimum 20).`}
+            </p>
+          )}
+
+          {fieldErrors.details && (
+            <p id="error-details" role="alert" className="text-xs text-red-600">
+              {fieldErrors.details}
+            </p>
+          )}
+        </div>
+
+        {/* Submit Button + Consent Line */}
+        <div className="space-y-2.5 pt-1">
+          <Button
+            type="submit"
+            variant="gradient"
+            size="lg"
+            disabled={isPending}
+            fullWidth
+            className="min-h-12"
+          >
+            {isPending ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <span>Submitting...</span>
+              </>
+            ) : (
+              <>
+                <span>Get a Free Estimate</span>
+                <Send className="w-4 h-4 ml-1" aria-hidden="true" />
+              </>
+            )}
+          </Button>
+
+        </div>
+      </fieldset>
     </form>
   );
 }

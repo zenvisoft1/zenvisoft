@@ -297,6 +297,14 @@ export async function Footer({
               </li>
               <li>
                 <Link
+                  href="/blog"
+                  className="hover:text-blue-400 transition-colors"
+                >
+                  Blog
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/careers"
                   className="hover:text-blue-400 transition-colors"
                 >

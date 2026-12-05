@@ -1,0 +1,77 @@
+import React from 'react';
+import type { Metadata } from 'next';
+import { Sparkles } from 'lucide-react';
+import { BlogListClient } from '@/components/blog/BlogListClient';
+import { Container } from '@/components/layout/Container';
+import { FinalCta } from '@/components/services/FinalCta';
+import { BLOG_CATEGORIES, getAllBlogArticles } from '@/data/blog';
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ||
+  'http://localhost:3000';
+
+const PAGE_DESCRIPTION =
+  'Engineering guides, system architecture notes, and product design articles from the Zenvisoft engineering team.';
+
+export const metadata: Metadata = {
+  title: 'Blog & Articles',
+  description: PAGE_DESCRIPTION,
+  alternates: {
+    canonical: `${siteUrl}/blog`,
+  },
+  openGraph: {
+    title: 'Blog & Articles',
+    description: PAGE_DESCRIPTION,
+    url: `${siteUrl}/blog`,
+    type: 'website',
+  },
+};
+
+export default function BlogPage() {
+  const articles = getAllBlogArticles();
+
+  return (
+    <div className="flex flex-col w-full bg-white">
+      {/* Page Hero */}
+      <section className="relative pt-12 pb-14 sm:pt-16 sm:pb-16 overflow-hidden border-b border-zinc-200/60 bg-gradient-to-b from-slate-50/90 via-white to-white">
+        <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[680px] h-[340px] bg-gradient-to-tr from-[#01163B]/10 via-blue-600/10 to-sky-400/10 blur-[120px] rounded-full" />
+
+        <Container className="relative z-10">
+          <div className="max-w-3xl mx-auto text-center flex flex-col items-center gap-5">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#01163B]/[0.06] border border-[#01163B]/15 text-xs font-bold uppercase tracking-[0.2em] text-[#01163B]">
+              <Sparkles
+                className="w-3.5 h-3.5 text-blue-600"
+                aria-hidden="true"
+              />
+              <span>ENGINEERING BLOG</span>
+            </span>
+
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-zinc-900 tracking-tight leading-[1.1]">
+              Articles on software architecture, SaaS &amp; AI
+            </h1>
+
+            <p className="text-base sm:text-lg text-zinc-600 max-w-2xl leading-relaxed">
+              Practical playbooks and technical decisions from our senior engineering and product design teams.
+            </p>
+          </div>
+        </Container>
+      </section>
+
+      {/* Filterable Articles Grid */}
+      <section className="py-16 sm:py-20">
+        <Container>
+          <BlogListClient articles={articles} categories={BLOG_CATEGORIES} />
+        </Container>
+      </section>
+
+      {/* Bottom CTA */}
+      <FinalCta
+        title="Have an architecture or product question?"
+        subtitle="Talk directly with our senior engineering team and receive a scoped technical roadmap within 24 hours."
+        buttonLabel="Get a Free Estimate"
+        contactHref="/contact"
+      />
+    </div>
+  );
+}
+

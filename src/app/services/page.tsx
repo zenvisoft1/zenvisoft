@@ -7,6 +7,7 @@ import { FinalCta, Reveal, ServiceCard } from '@/components/services';
 import { WhatsappIcon } from '@/components/ui/SocialIcons';
 import { getPublishedServices } from '@/lib/data/services';
 import { getPublicSettings } from '@/lib/data/settings';
+import { FALLBACK_PUBLIC_SERVICES } from '@/lib/fallback-services';
 import { getWhatsAppLink } from '@/lib/whatsapp';
 
 const siteUrl =
@@ -31,10 +32,15 @@ export const metadata: Metadata = {
 };
 
 export default async function ServicesPage() {
-  const [services, settings] = await Promise.all([
+  const [publishedServices, settings] = await Promise.all([
     getPublishedServices(),
     getPublicSettings(),
   ]);
+
+  const services =
+    publishedServices.length > 0
+      ? publishedServices
+      : FALLBACK_PUBLIC_SERVICES;
 
   const whatsAppUrl = getWhatsAppLink(
     `Hello ${settings.companyName} team, I'd like to discuss your engineering services and book a free call.`,

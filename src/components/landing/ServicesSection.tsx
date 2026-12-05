@@ -40,9 +40,9 @@ export async function ServicesSection() {
           title: fallback.title,
           description: fallback.description,
           imageUrl: fallback.imageUrl,
-          iconName: 'Layers',
+          iconName: fallback.icon || 'Layers',
           techs: fallback.techs,
-          href: '/services',
+          href: `/services/${fallback.slug}`,
         }));
 
   return (

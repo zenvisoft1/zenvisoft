@@ -23,6 +23,9 @@ export interface QuotationFormValues {
   service: string;
   budget: string;
   timeline: string;
+  preferredContact: string;
+  referenceLink: string;
+  timezone: string;
   details: string;
 }
 
@@ -60,6 +63,9 @@ export async function submitQuotation(
     service: String(formData.get('service') ?? ''),
     budget: String(formData.get('budget') ?? ''),
     timeline: String(formData.get('timeline') ?? ''),
+    preferredContact: String(formData.get('preferredContact') ?? 'Email'),
+    referenceLink: String(formData.get('referenceLink') ?? ''),
+    timezone: String(formData.get('timezone') ?? ''),
     details: String(formData.get('details') ?? ''),
   };
 
@@ -154,6 +160,9 @@ export async function submitQuotation(
       service: data.service,
       budget: data.budget || '',
       timeline: data.timeline || '',
+      preferredContact: data.preferredContact,
+      referenceLink: data.referenceLink || '',
+      timezone: data.timezone || '',
       details: data.details,
       status: 'new',
       source: 'contact-form',
@@ -176,6 +185,9 @@ export async function submitQuotation(
         service: data.service,
         budget: data.budget,
         timeline: data.timeline,
+        preferredContact: data.preferredContact,
+        referenceLink: data.referenceLink,
+        timezone: data.timezone,
         details: data.details,
       });
     } catch (emailErr) {

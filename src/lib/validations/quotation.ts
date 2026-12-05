@@ -29,6 +29,18 @@ export const quotationStatusSchema = z.enum([
   'lost',
 ]);
 
+export const preferredContactOptions = [
+  'Email',
+  'WhatsApp',
+  'Video call',
+] as const;
+
+export type PreferredContactMethod = (typeof preferredContactOptions)[number];
+
+export const preferredContactSchema = z.enum(preferredContactOptions);
+
+const TIMEZONE_REGEX = /^[A-Za-z0-9/_+-]*$/;
+
 export const publicQuotationSubmissionSchema = z.object({
   fullName: z.preprocess(
     sanitizeSingleLine,
@@ -81,6 +93,42 @@ export const publicQuotationSubmissionSchema = z.object({
     z
       .string()
       .max(80, 'Timeline cannot exceed 80 characters.')
+      .optional()
+      .default('')
+  ),
+  preferredContact: z.preprocess(
+    (v) => {
+      const cleaned = sanitizeSingleLine(v);
+      return cleaned === '' ? undefined : cleaned;
+    },
+    preferredContactSchema.default('Email')
+  ),
+  referenceLink: z.preprocess(
+    sanitizeSingleLine,
+    z
+      .string()
+      .max(500, 'Reference link cannot exceed 500 characters.')
+      .refine(
+        (val) => {
+          if (!val) return true;
+          try {
+            const parsed = new URL(val);
+            return parsed.protocol === 'https:' && Boolean(parsed.hostname);
+          } catch {
+            return false;
+          }
+        },
+        { message: 'Please enter a valid https:// URL (or leave empty).' }
+      )
+      .optional()
+      .default('')
+  ),
+  timezone: z.preprocess(
+    sanitizeSingleLine,
+    z
+      .string()
+      .max(64, 'Timezone cannot exceed 64 characters.')
+      .regex(TIMEZONE_REGEX, 'Timezone contains invalid characters.')
       .optional()
       .default('')
   ),

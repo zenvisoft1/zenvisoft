@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { connectDB } from '@/lib/db';
+import type { PreferredContactMethod } from '@/lib/validations/quotation';
 import { Message, type IMessage } from '@/models/Message';
 import { Quotation, type IQuotation } from '@/models/Quotation';
 import type { QuotationStatus } from '@/types';
@@ -20,6 +21,9 @@ export interface QuotationDTO {
   service: string;
   budget: string;
   timeline: string;
+  preferredContact: PreferredContactMethod;
+  referenceLink: string;
+  timezone: string;
   details: string;
   status: QuotationStatus;
   adminNotes: string;
@@ -95,6 +99,13 @@ function serializeQuotation(
     service: doc.service ?? '',
     budget: doc.budget ?? '',
     timeline: doc.timeline ?? '',
+    preferredContact:
+      doc.preferredContact === 'WhatsApp' ||
+      doc.preferredContact === 'Video call'
+        ? doc.preferredContact
+        : 'Email',
+    referenceLink: doc.referenceLink ?? '',
+    timezone: doc.timezone ?? '',
     details: doc.details ?? '',
     status: doc.status ?? 'new',
     adminNotes: doc.adminNotes ?? '',

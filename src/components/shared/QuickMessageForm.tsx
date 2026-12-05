@@ -20,7 +20,7 @@ const INITIAL_STATE: MessageSubmissionState = {
 };
 
 const FIELD_CLASS =
-  'w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-[#01163B] focus:ring-2 focus:ring-[#01163B]/20 transition-colors';
+  'w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none focus:outline-none focus:ring-0 focus:border-[#01163B] focus-visible:outline-none focus-visible:ring-0 focus-visible:border-[#01163B] transition-colors';
 
 export function QuickMessageForm({
   initialFormToken = '',

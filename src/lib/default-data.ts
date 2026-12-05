@@ -2,6 +2,7 @@ export const DEFAULT_SERVICES = [
   {
     slug: 'ux-ui',
     title: 'UX/UI Design',
+    icon: 'Palette',
     description:
       'Research-led interfaces and design systems that turn complex workflows into simple, conversion-ready experiences.',
     imageUrl:
@@ -13,6 +14,7 @@ export const DEFAULT_SERVICES = [
   {
     slug: 'mobile-app',
     title: 'Mobile App Development',
+    icon: 'Smartphone',
     description:
       'Native-quality React Native and Flutter apps with offline support, push notifications, and smooth store releases.',
     imageUrl:
@@ -24,6 +26,7 @@ export const DEFAULT_SERVICES = [
   {
     slug: 'web-dev',
     title: 'Web Development',
+    icon: 'Globe',
     description:
       'Next.js applications with sub-second load times, SEO-ready architecture, and 95+ Lighthouse scores.',
     imageUrl:
@@ -35,6 +38,7 @@ export const DEFAULT_SERVICES = [
   {
     slug: 'saas',
     title: 'SaaS Development',
+    icon: 'Layers',
     description:
       'Multi-tenant platforms with billing, role-based access, and analytics built in from day one.',
     imageUrl:
@@ -44,14 +48,26 @@ export const DEFAULT_SERVICES = [
     isActive: true,
   },
   {
+    slug: 'ai-python',
+    title: 'AI & Python Development',
+    icon: 'Bot',
+    description:
+      'Building intelligent AI solutions, automation, and scalable Python backends, from smart chatbots to custom ML pipelines.',
+    imageUrl: '/images/services/ai-python.png',
+    techs: ['Python', 'FastAPI', 'OpenAI', 'LangChain', 'TensorFlow'],
+    order: 5,
+    isActive: true,
+  },
+  {
     slug: 'devops',
     title: 'DevOps/Cloud',
+    icon: 'Server',
     description:
       'CI/CD pipelines and AWS infrastructure that deploy with zero downtime and scale automatically.',
     imageUrl:
       'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=400&q=80',
     techs: ['AWS', 'Docker', 'Kubernetes', 'CI/CD', 'Terraform'],
-    order: 5,
+    order: 6,
     isActive: true,
   },
 ];

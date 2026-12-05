@@ -1,6 +1,10 @@
 import { cache } from 'react';
 import { revalidatePath } from 'next/cache';
 import { connectDB } from '@/lib/db';
+import {
+  findFallbackServiceBySlug,
+  getFallbackRelatedServices,
+} from '@/lib/fallback-services';
 import { Service, type IService } from '@/models/Service';
 import type { ImageAsset } from '@/types';
 
@@ -169,19 +173,21 @@ export const getServiceBySlug = cache(
 
     try {
       await connectDB();
-      const doc = await Service.findOne({
-        slug: normalizedSlug,
-        isPublished: true,
-      }).lean();
+      const doc = await Service.findOne({ slug: normalizedSlug }).lean();
 
-      if (!doc) return null;
-      return serializeServiceDoc(doc);
+      if (doc) {
+        // Respect explicit unpublished drafts saved in DB
+        return doc.isPublished ? serializeServiceDoc(doc) : null;
+      }
+
+      // No DB document exists for this slug — fall back to built-in public service definitions
+      return findFallbackServiceBySlug(normalizedSlug);
     } catch (error) {
       console.warn(
         `[getServiceBySlug]: Failed to fetch "${normalizedSlug}".`,
         error instanceof Error ? error.message : 'Unknown error'
       );
-      return null;
+      return findFallbackServiceBySlug(normalizedSlug);
     }
   }
 );
@@ -204,9 +210,13 @@ export const getRelatedServices = cache(
         .limit(safeLimit)
         .lean();
 
-      return docs.map((d) => serializeServiceDoc(d));
+      if (docs.length > 0) {
+        return docs.map((d) => serializeServiceDoc(d));
+      }
+
+      return getFallbackRelatedServices(normalizedSlug, safeLimit);
     } catch {
-      return [];
+      return getFallbackRelatedServices(normalizedSlug, safeLimit);
     }
   }
 );

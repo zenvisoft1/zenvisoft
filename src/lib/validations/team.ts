@@ -10,31 +10,50 @@ export const teamDepartmentSchema = z.enum([
 
 export const avatarThemeSchema = z.enum(['lime', 'teal', 'sand', 'violet']);
 
-function createSocialUrlSchema(domain: string, label: string) {
-  return z
-    .string()
-    .trim()
-    .refine(
-      (val) => {
-        if (val === '') return true;
-        try {
-          const parsed = new URL(val);
-          if (parsed.protocol !== 'https:') return false;
-          const host = parsed.hostname.toLowerCase();
-          return host === domain || host.endsWith(`.${domain}`);
-        } catch {
-          return false;
-        }
-      },
-      `Please enter a valid https://${domain}/... ${label} URL (or leave empty).`
-    )
-    .default('');
+function normalizeSocialUrl(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (/^http:\/\//i.test(trimmed)) {
+    return `https://${trimmed.slice(7)}`;
+  }
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed)) {
+    return `https://${trimmed}`;
+  }
+  return trimmed;
+}
+
+function createSocialUrlSchema(domains: readonly string[], label: string) {
+  const primaryDomain = domains[0];
+  return z.preprocess(
+    normalizeSocialUrl,
+    z
+      .string()
+      .trim()
+      .refine(
+        (val) => {
+          if (val === '') return true;
+          try {
+            const parsed = new URL(val);
+            if (parsed.protocol !== 'https:') return false;
+            const host = parsed.hostname.toLowerCase();
+            return domains.some(
+              (domain) => host === domain || host.endsWith(`.${domain}`)
+            );
+          } catch {
+            return false;
+          }
+        },
+        `Please enter a valid https://${primaryDomain}/... ${label} URL (or leave empty).`
+      )
+      .default('')
+  );
 }
 
 export const teamSocialsSchema = z.object({
-  github: createSocialUrlSchema('github.com', 'GitHub'),
-  linkedin: createSocialUrlSchema('linkedin.com', 'LinkedIn'),
-  facebook: createSocialUrlSchema('facebook.com', 'Facebook'),
+  github: createSocialUrlSchema(['github.com'], 'GitHub'),
+  linkedin: createSocialUrlSchema(['linkedin.com'], 'LinkedIn'),
+  facebook: createSocialUrlSchema(['facebook.com', 'fb.com'], 'Facebook'),
 });
 
 export const TEAM_BIO_MAX_LENGTH = 400;

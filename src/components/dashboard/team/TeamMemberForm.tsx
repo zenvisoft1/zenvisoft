@@ -211,7 +211,8 @@ export function TeamMemberForm({
       setFieldErrors(nextErrors);
       toast.error(
         parsed.error.issues[0]?.message ||
-          'Please fix the highlighted fields.'
+          'Please fix the highlighted fields.',
+        { id: 'team-form-error' }
       );
       scrollToFirstError(nextErrors);
       return;
@@ -236,7 +237,7 @@ export function TeamMemberForm({
           }
         }
         setFieldErrors(serverErrors);
-        toast.error(result.message);
+        toast.error(result.message, { id: 'team-form-error' });
         scrollToFirstError(serverErrors);
         return;
       }
@@ -504,6 +505,36 @@ export function TeamMemberForm({
             description="Optional HTTPS links matching github.com, linkedin.com, and facebook.com."
           >
             <div className="grid grid-cols-1 gap-4">
+              {(github.toLowerCase().includes('facebook.com') ||
+                github.toLowerCase().includes('fb.com') ||
+                facebook.toLowerCase().includes('github.com')) && (
+                <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-amber-200">
+                    Your GitHub and Facebook URLs look swapped between the two
+                    boxes.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const prevGithub = github;
+                      const prevFacebook = facebook;
+                      setGithub(prevFacebook);
+                      setFacebook(prevGithub);
+                      setFieldErrors((prev) => {
+                        const next = { ...prev };
+                        delete next['socials.github'];
+                        delete next['socials.facebook'];
+                        return next;
+                      });
+                      toast.dismiss('team-form-error');
+                    }}
+                    className="h-8 px-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-semibold text-amber-100 transition-colors cursor-pointer"
+                  >
+                    Swap GitHub &amp; Facebook
+                  </button>
+                </div>
+              )}
+
               <FormField
                 id="team-linkedin"
                 label="LinkedIn URL"
@@ -514,7 +545,16 @@ export function TeamMemberForm({
                   name="socials.linkedin"
                   type="url"
                   value={linkedin}
-                  onChange={(e) => setLinkedin(e.target.value)}
+                  onChange={(e) => {
+                    setLinkedin(e.target.value);
+                    if (fieldErrors['socials.linkedin']) {
+                      setFieldErrors((prev) => {
+                        const next = { ...prev };
+                        delete next['socials.linkedin'];
+                        return next;
+                      });
+                    }
+                  }}
                   placeholder="https://www.linkedin.com/in/username"
                   error={fieldErrors['socials.linkedin']}
                 />
@@ -530,7 +570,16 @@ export function TeamMemberForm({
                   name="socials.github"
                   type="url"
                   value={github}
-                  onChange={(e) => setGithub(e.target.value)}
+                  onChange={(e) => {
+                    setGithub(e.target.value);
+                    if (fieldErrors['socials.github']) {
+                      setFieldErrors((prev) => {
+                        const next = { ...prev };
+                        delete next['socials.github'];
+                        return next;
+                      });
+                    }
+                  }}
                   placeholder="https://github.com/username"
                   error={fieldErrors['socials.github']}
                 />
@@ -546,7 +595,16 @@ export function TeamMemberForm({
                   name="socials.facebook"
                   type="url"
                   value={facebook}
-                  onChange={(e) => setFacebook(e.target.value)}
+                  onChange={(e) => {
+                    setFacebook(e.target.value);
+                    if (fieldErrors['socials.facebook']) {
+                      setFieldErrors((prev) => {
+                        const next = { ...prev };
+                        delete next['socials.facebook'];
+                        return next;
+                      });
+                    }
+                  }}
                   placeholder="https://www.facebook.com/username"
                   error={fieldErrors['socials.facebook']}
                 />

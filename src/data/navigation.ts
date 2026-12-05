@@ -15,37 +15,37 @@ export const FALLBACK_NAV_SERVICES: NavServiceItem[] = [
   {
     title: 'Custom Web Applications',
     description: 'High-performance Next.js & cloud-native web platforms.',
-    href: '/services',
+    href: '/services/custom-web-applications',
     iconName: 'Globe',
   },
   {
     title: 'Mobile App Development',
     description: 'Cross-platform iOS & Android apps with native speed.',
-    href: '/services',
+    href: '/services/mobile-app-development',
     iconName: 'Smartphone',
   },
   {
     title: 'SaaS Product Development',
     description: 'Multi-tenant architectures, billing & role-based access.',
-    href: '/services',
+    href: '/services/saas-product-development',
     iconName: 'Layers',
   },
   {
     title: 'AI & Process Automation',
     description: 'Custom AI agents, LLM integrations & workflow automation.',
-    href: '/services',
+    href: '/services/ai-process-automation',
     iconName: 'Cpu',
   },
   {
     title: 'UI/UX Design',
     description: 'Conversion-focused interfaces and scalable design systems.',
-    href: '/services',
+    href: '/services/ui-ux-design',
     iconName: 'Palette',
   },
   {
     title: 'E-commerce Development',
     description: 'Fast, headless storefronts engineered for global sales.',
-    href: '/services',
+    href: '/services/ecommerce-development',
     iconName: 'ShoppingBag',
   },
 ];
@@ -57,7 +57,7 @@ export type ServiceMegaItem = NavServiceItem;
 export const MAIN_NAV_ITEMS: MainNavItem[] = [
   { label: 'Services', href: '/services', hasMegaMenu: true },
   { label: 'Case Studies', href: '/projects' },
-  { label: 'Industries', href: '/industries' },
+  { label: 'Blog', href: '/blog' },
   { label: 'About', href: '/about' },
   { label: 'Careers', href: '/careers' },
 ];

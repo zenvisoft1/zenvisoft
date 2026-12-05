@@ -1,5 +1,8 @@
 import type { MetadataRoute } from 'next';
+import { getPublishedProjects } from '@/app/actions/projects';
+import { getAllBlogArticles } from '@/data/blog';
 import { getPublishedServices } from '@/lib/data/services';
+import { FALLBACK_PUBLIC_SERVICES } from '@/lib/fallback-services';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl =
@@ -7,7 +10,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'http://localhost:3000';
 
   const now = new Date();
-  const publishedServices = await getPublishedServices();
+  const [publishedServices, publishedProjects] = await Promise.all([
+    getPublishedServices(),
+    getPublishedProjects(),
+  ]);
+  const servicesForMap =
+    publishedServices.length > 0
+      ? publishedServices
+      : FALLBACK_PUBLIC_SERVICES;
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -21,6 +31,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.9,
+    },
+    {
+      url: `${siteUrl}/case-studies`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.85,
     },
     {
       url: `${siteUrl}/projects`,
@@ -47,6 +63,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
+      url: `${siteUrl}/blog`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    {
       url: `${siteUrl}/careers`,
       lastModified: now,
       changeFrequency: 'weekly',
@@ -60,7 +82,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const serviceRoutes: MetadataRoute.Sitemap = publishedServices.map(
+  const serviceRoutes: MetadataRoute.Sitemap = servicesForMap.map(
     (service) => ({
       url: `${siteUrl}/services/${service.slug}`,
       lastModified: new Date(service.updatedAt),
@@ -69,6 +91,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   );
 
-  return [...staticRoutes, ...serviceRoutes];
+  const caseStudyRoutes: MetadataRoute.Sitemap = publishedProjects.map(
+    (project) => ({
+      url: `${siteUrl}/case-studies/${project.slug}`,
+      lastModified: new Date(project.updatedAt),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    })
+  );
+
+  const blogRoutes: MetadataRoute.Sitemap = getAllBlogArticles().map(
+    (article) => ({
+      url: `${siteUrl}/blog/${article.slug}`,
+      lastModified: new Date(`${article.publishedAt}T00:00:00Z`),
+      changeFrequency: 'monthly',
+      priority: 0.75,
+    })
+  );
+
+  return [
+    ...staticRoutes,
+    ...serviceRoutes,
+    ...caseStudyRoutes,
+    ...blogRoutes,
+  ];
 }
 

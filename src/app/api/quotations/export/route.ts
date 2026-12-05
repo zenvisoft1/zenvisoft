@@ -45,6 +45,9 @@ export async function GET(request: NextRequest) {
       'Service',
       'Investment Range',
       'Timeline',
+      'Preferred Contact',
+      'Reference Link',
+      'Timezone',
       'Requirements',
       'Admin Notes',
     ];
@@ -63,6 +66,9 @@ export async function GET(request: NextRequest) {
         item.service,
         item.budget,
         item.timeline,
+        item.preferredContact,
+        item.referenceLink,
+        item.timezone,
         item.details,
         item.adminNotes,
       ]

@@ -1,121 +1,99 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { StatsStrip } from '@/components/shared/StatsStrip';
-import { HeroMotion, HeroWhatsAppButton } from './hero/HeroClient';
-import { HeroVisual } from './hero/HeroVisual';
+import { HeroMotion } from './hero/HeroClient';
 
 // ============================================================================
 // Editable Hero Copy Constants
 // ============================================================================
 
-export const HERO_HEADLINE = {
-  prefix: 'Ship production-grade',
-  highlight: 'SaaS and AI products',
-  suffix: 'in weeks, not quarters.',
-} as const;
+export const HERO_HEADLINE_LINES = [
+  'Ship Production-Grade',
+  'SaaS & AI Products',
+  'That Scale.',
+] as const;
 
 export const HERO_SUBTEXT =
   'Senior engineers who own architecture, design systems, and DevOps end to end, so your team ships faster without extra hiring.';
 
-export const HERO_TRUST_ITEMS = [
-  'Free consultation',
-  'Reply within 24 hours',
-  'NDA available on request',
-] as const;
-
-// Rounded soft-marker SVG data URI (8px radius, bg-blue-500/10) so scaleX 0->1 stays rounded on every line
-const SOFT_MARKER_BG_URI =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='8' ry='8' fill='%233b82f6' fill-opacity='0.10'/%3E%3C/svg%3E\")";
-
 export function HeroSection() {
   return (
-    <section
-      aria-labelledby="hero-heading"
-      className="relative isolate overflow-x-clip bg-white py-10 lg:min-h-[calc(100svh-5rem)] lg:flex lg:flex-col lg:items-center lg:justify-center lg:py-8 xl:py-10"
-    >
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <HeroMotion>
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.38fr)_minmax(0,1fr)] gap-12 lg:gap-10 xl:gap-14 items-center">
-            {/* Left Column (~58% on desktop): Copy, CTAs, Micro-trust, Tech Strip */}
-            <div className="flex flex-col items-start text-left">
-              {/* 1. Balanced Primary H1 (3 balanced lines on desktop, solid #0a1a44 text on soft rounded marker) */}
+    <>
+      <section
+        aria-labelledby="hero-heading"
+        className="relative isolate overflow-hidden bg-[#020817] text-white py-20 sm:py-28 lg:py-0 lg:min-h-[calc(100svh-5rem)] flex flex-col items-center justify-center"
+      >
+        {/* Left Atmospheric Brand Glow (Zenvisoft Electric Blue + Deep Navy) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-32 sm:-left-20 top-1/2 -translate-y-1/2 w-[520px] sm:w-[760px] h-[520px] sm:h-[680px] rounded-full bg-[radial-gradient(closest-side,rgba(37,99,235,0.26),rgba(1,22,59,0.44)_45%,transparent_100%)] blur-2xl -z-10"
+        />
+
+        {/* Subtle Secondary Deep Navy Horizon Glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[-10%] top-[-15%] w-[460px] h-[460px] rounded-full bg-[radial-gradient(closest-side,rgba(1,22,59,0.42),transparent_100%)] blur-3xl -z-10"
+        />
+
+        <div className="w-full max-w-5xl mx-auto px-5 sm:px-8">
+          <HeroMotion>
+            <div className="flex flex-col items-center text-center mx-auto">
+              {/* Balanced 3-Line Centered H1 (LCP element renders immediately without hiding) */}
               <h1
                 id="hero-heading"
                 data-hero-h1
-                className="text-4xl lg:text-5xl xl:text-[3.4rem] font-extrabold text-slate-950 tracking-tight leading-[1.1] text-balance"
+                className="text-[2.35rem] leading-[1.08] sm:text-5xl sm:leading-[1.07] md:text-6xl md:leading-[1.06] lg:text-[4.15rem] xl:text-[4.5rem] font-extrabold text-white tracking-[-0.03em] text-balance"
               >
-                {HERO_HEADLINE.prefix}{' '}
-                <span
-                  data-hero-marker
-                  style={
-                    {
-                      '--marker-scale': 1,
-                      backgroundImage: SOFT_MARKER_BG_URI,
-                      backgroundSize:
-                        'calc(var(--marker-scale, 1) * 100%) 100%',
-                      backgroundPosition: 'left center',
-                    } as React.CSSProperties
-                  }
-                  className="inline box-decoration-clone bg-no-repeat rounded-lg px-2 py-0.5 -mx-0.5 text-[#0a1a44]"
-                >
-                  {HERO_HEADLINE.highlight}
-                </span>{' '}
-                {HERO_HEADLINE.suffix}
+                {HERO_HEADLINE_LINES.map((line, index) => (
+                  <React.Fragment key={line}>
+                    <span className="inline-block">{line}</span>
+                    {index < HERO_HEADLINE_LINES.length - 1 && (
+                      <br className="hidden sm:inline" />
+                    )}
+                    {index < HERO_HEADLINE_LINES.length - 1 && ' '}
+                  </React.Fragment>
+                ))}
               </h1>
 
-              {/* 3. Subtext */}
+              {/* Centered Supporting Subtitle */}
               <p
-                data-hero-step="2"
-                className="mt-4 max-w-xl text-base sm:text-lg text-gray-600 leading-relaxed"
+                data-hero-step="1"
+                className="mt-6 sm:mt-7 max-w-2xl text-base sm:text-lg text-slate-400 font-normal leading-relaxed"
               >
                 {HERO_SUBTEXT}
               </p>
 
-              {/* 4. Primary & Secondary Action Buttons (min-h 48px) */}
+              {/* Centered Dual Pill CTAs */}
               <div
-                data-hero-step="3"
-                className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto"
+                data-hero-step="2"
+                className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 sm:gap-4 w-full sm:w-auto"
               >
                 <Link
                   href="/contact"
-                  className="inline-flex items-center justify-center gap-2 min-h-12 px-7 py-3 rounded-full bg-gradient-to-r from-[#01163B] via-[#092b6d] to-[#01163B] text-white text-sm sm:text-[15px] font-semibold shadow-md shadow-[#01163B]/20 hover:shadow-lg hover:shadow-[#01163B]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] focus-visible:ring-offset-2"
+                  className="group inline-flex items-center justify-center gap-2.5 min-h-12 px-7 py-3 rounded-full bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm sm:text-[15px] font-semibold shadow-[0_8px_30px_-6px_rgba(37,99,235,0.55)] hover:shadow-[0_12px_34px_-4px_rgba(37,99,235,0.7)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#020817]"
                 >
-                  <span>Get a Free Estimate</span>
-                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Send Message</span>
+                  <ArrowRight
+                    className="w-4 h-4 shrink-0 group-hover:translate-x-0.5 transition-transform duration-200"
+                    aria-hidden="true"
+                  />
                 </Link>
 
-                <HeroWhatsAppButton />
+                <Link
+                  href="/projects"
+                  className="inline-flex items-center justify-center min-h-12 px-7 py-3 rounded-full border border-white/15 bg-white/[0.04] text-white text-sm sm:text-[15px] font-semibold hover:border-blue-400/50 hover:bg-white/[0.1] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#020817]"
+                >
+                  View Our Work
+                </Link>
               </div>
-
-              {/* 5. Micro-Trust Line */}
-              <ul
-                data-hero-step="4"
-                aria-label="Engagement assurances"
-                className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-[13px] font-medium text-slate-600"
-              >
-                {HERO_TRUST_ITEMS.map((item) => (
-                  <li key={item} className="inline-flex items-center gap-1.5">
-                    <span className="h-4 w-4 rounded-full bg-emerald-50 border border-emerald-200/90 text-emerald-700 inline-flex items-center justify-center shrink-0">
-                      <Check className="w-2.5 h-2.5 stroke-[2.75]" aria-hidden="true" />
-                    </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-
             </div>
+          </HeroMotion>
+        </div>
+      </section>
 
-            {/* Right Column (~42% on desktop; ~90% width below copy on mobile) */}
-            <div className="w-[92%] sm:w-[90%] max-w-lg lg:w-full lg:max-w-none mx-auto">
-              <HeroVisual />
-            </div>
-          </div>
-        </HeroMotion>
-
-        {/* Bottom of Hero: Verified StatsStrip (renders ONLY when settings.stats.showStats is true & values > 0) */}
-        <StatsStrip className="pt-14 pb-0 px-0" />
-      </div>
-    </section>
+      {/* Optional Verified StatsStrip (renders ONLY when settings.stats.showStats is true & values > 0) */}
+      <StatsStrip className="pt-12 pb-2" />
+    </>
   );
 }

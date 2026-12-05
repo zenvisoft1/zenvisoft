@@ -9,6 +9,9 @@ export interface QuotationNotificationPayload {
   service: string;
   budget?: string;
   timeline?: string;
+  preferredContact?: string;
+  referenceLink?: string;
+  timezone?: string;
   details: string;
 }
 
@@ -127,6 +130,13 @@ export async function sendNewQuotationEmail(
     `Service: ${payload.service}`,
     payload.budget ? `Investment Range: ${payload.budget}` : null,
     payload.timeline ? `Expected Timeline: ${payload.timeline}` : null,
+    payload.preferredContact
+      ? `Preferred Contact: ${payload.preferredContact}`
+      : null,
+    payload.referenceLink
+      ? `Reference Link: ${payload.referenceLink}`
+      : null,
+    payload.timezone ? `Client Timezone: ${payload.timezone}` : null,
     ``,
     `Requirements:`,
     payload.details,
@@ -153,6 +163,9 @@ export async function sendNewQuotationEmail(
           <tr><td style="padding: 8px 0; font-weight: 600; color: #475569;">Service</td><td style="padding: 8px 0; color: #0f172a; font-weight: 600;">${escapeHtml(payload.service)}</td></tr>
           ${payload.budget ? `<tr><td style="padding: 8px 0; font-weight: 600; color: #475569;">Investment Range</td><td style="padding: 8px 0; color: #0f172a;">${escapeHtml(payload.budget)}</td></tr>` : ''}
           ${payload.timeline ? `<tr><td style="padding: 8px 0; font-weight: 600; color: #475569;">Timeline</td><td style="padding: 8px 0; color: #0f172a;">${escapeHtml(payload.timeline)}</td></tr>` : ''}
+          ${payload.preferredContact ? `<tr><td style="padding: 8px 0; font-weight: 600; color: #475569;">Preferred Contact</td><td style="padding: 8px 0; color: #0f172a;">${escapeHtml(payload.preferredContact)}</td></tr>` : ''}
+          ${payload.referenceLink && payload.referenceLink.startsWith('https://') ? `<tr><td style="padding: 8px 0; font-weight: 600; color: #475569;">Reference Link</td><td style="padding: 8px 0; color: #0f172a;"><a href="${escapeHtml(payload.referenceLink)}" style="color: #1d4ed8; word-break: break-all;">${escapeHtml(payload.referenceLink)}</a></td></tr>` : payload.referenceLink ? `<tr><td style="padding: 8px 0; font-weight: 600; color: #475569;">Reference Link</td><td style="padding: 8px 0; color: #0f172a;">${escapeHtml(payload.referenceLink)}</td></tr>` : ''}
+          ${payload.timezone ? `<tr><td style="padding: 8px 0; font-weight: 600; color: #475569;">Client Timezone</td><td style="padding: 8px 0; color: #0f172a;">${escapeHtml(payload.timezone)}</td></tr>` : ''}
         </table>
 
         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 24px;">

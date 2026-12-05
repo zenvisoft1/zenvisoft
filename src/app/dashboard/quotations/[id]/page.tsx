@@ -8,8 +8,12 @@ import {
   Calendar,
   Clock,
   DollarSign,
+  ExternalLink,
+  Globe,
   Layers,
+  Link2,
   Mail,
+  MessageCircle,
   Phone,
   User,
 } from 'lucide-react';
@@ -157,6 +161,65 @@ export default async function QuotationDetailPage({
                   <dt className="text-xs text-slate-400">Expected Timeline</dt>
                   <dd className="font-semibold text-white mt-0.5">
                     {quotation.timeline || 'Flexible / Not specified'}
+                  </dd>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <MessageCircle
+                  className="w-4 h-4 text-blue-400 mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <div>
+                  <dt className="text-xs text-slate-400">
+                    Preferred Contact Method
+                  </dt>
+                  <dd className="font-semibold text-white mt-0.5">
+                    {quotation.preferredContact || 'Email'}
+                  </dd>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <Globe
+                  className="w-4 h-4 text-blue-400 mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <div>
+                  <dt className="text-xs text-slate-400">Client Timezone</dt>
+                  <dd className="font-semibold text-white mt-0.5">
+                    {quotation.timezone || 'Not detected'}
+                  </dd>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 sm:col-span-2">
+                <Link2
+                  className="w-4 h-4 text-blue-400 mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <dt className="text-xs text-slate-400">
+                    Website / Reference Link
+                  </dt>
+                  <dd className="font-semibold text-white mt-0.5 break-all">
+                    {quotation.referenceLink &&
+                    quotation.referenceLink.startsWith('https://') ? (
+                      <a
+                        href={quotation.referenceLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-blue-300 hover:text-blue-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-xs"
+                      >
+                        <span>{quotation.referenceLink}</span>
+                        <ExternalLink
+                          className="w-3.5 h-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    ) : (
+                      quotation.referenceLink || 'Not provided'
+                    )}
                   </dd>
                 </div>
               </div>

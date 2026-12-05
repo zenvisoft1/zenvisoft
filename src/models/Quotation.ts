@@ -1,4 +1,5 @@
 import mongoose, { Schema, type Document, type Model } from 'mongoose';
+import type { PreferredContactMethod } from '@/lib/validations/quotation';
 import type { QuotationStatus } from '@/types';
 import { applyCleanSerialization } from './_shared';
 
@@ -10,6 +11,9 @@ export interface IQuotation {
   service: string;
   budget?: string;
   timeline?: string;
+  preferredContact?: PreferredContactMethod;
+  referenceLink?: string;
+  timezone?: string;
   details: string;
   status: QuotationStatus;
   adminNotes: string;
@@ -40,6 +44,13 @@ const QuotationSchema = new Schema<IQuotationDocument>(
     service: { type: String, required: true, trim: true, maxlength: 160 },
     budget: { type: String, default: '', trim: true, maxlength: 80 },
     timeline: { type: String, default: '', trim: true, maxlength: 80 },
+    preferredContact: {
+      type: String,
+      enum: ['Email', 'WhatsApp', 'Video call'],
+      default: 'Email',
+    },
+    referenceLink: { type: String, default: '', trim: true, maxlength: 500 },
+    timezone: { type: String, default: '', trim: true, maxlength: 64 },
     details: { type: String, required: true, trim: true, maxlength: 3000 },
     status: {
       type: String,

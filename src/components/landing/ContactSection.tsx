@@ -1,11 +1,15 @@
 import React from 'react';
-import { Clock, Mail, Phone } from 'lucide-react';
+import { Clock, Mail, Phone, Shield } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { ContactForm } from '@/components/shared/ContactForm';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { WhatsappIcon } from '@/components/ui/SocialIcons';
 import { getPublishedServices } from '@/lib/data/services';
 import { getPublicSettings } from '@/lib/data/settings';
+import {
+  FALLBACK_PUBLIC_SERVICES,
+  matchServiceOptionBySlug,
+} from '@/lib/fallback-services';
 import { createFormStartToken } from '@/lib/spam-guard';
 import { formatWhatsAppDisplay, getWhatsAppLink } from '@/lib/whatsapp';
 
@@ -29,21 +33,23 @@ export async function ContactSection({
   const hasWhatsAppNumber = Boolean(settings.whatsappNumber);
   const showPhoneOrWhatsAppCard = Boolean(hasWhatsAppNumber || formattedPhone);
 
-  const serviceOptions =
+  const activeServices =
     publishedServices.length > 0
-      ? [
-          ...publishedServices
-            .map((s) => s.title)
-            .filter((title) => title && title !== OTHER_SERVICE_OPTION),
-          OTHER_SERVICE_OPTION,
-        ]
-      : undefined;
+      ? publishedServices
+      : FALLBACK_PUBLIC_SERVICES;
+
+  const serviceOptions = [
+    ...activeServices
+      .map((s) => s.title)
+      .filter((title) => title && title !== OTHER_SERVICE_OPTION),
+    OTHER_SERVICE_OPTION,
+  ];
 
   const normalizedSlug = selectedServiceSlug?.trim().toLowerCase();
-  const matchedServiceTitle =
-    normalizedSlug && publishedServices.length > 0
-      ? (publishedServices.find((s) => s.slug === normalizedSlug)?.title ?? '')
-      : '';
+  const matchedServiceTitle = normalizedSlug
+    ? activeServices.find((s) => s.slug === normalizedSlug)?.title ||
+      matchServiceOptionBySlug(normalizedSlug, serviceOptions)
+    : '';
 
   let initialFormToken = '';
   try {
@@ -151,6 +157,76 @@ export async function ContactSection({
                   )}
                 </div>
               </div>
+
+              {/* What happens next card */}
+              <div className="rounded-2xl bg-white border border-zinc-200/80 p-5 shadow-2xs space-y-4">
+                <h3 className="text-sm font-bold text-zinc-900">
+                  What happens next
+                </h3>
+
+                <ol className="space-y-3.5">
+                  <li className="flex items-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="w-6 h-6 rounded-full bg-[#01163B]/10 text-[#01163B] border border-[#01163B]/20 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5"
+                    >
+                      1
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-zinc-900 leading-snug">
+                        We review your request
+                      </p>
+                      <p className="text-xs text-zinc-500 mt-0.5">
+                        Within 24 hours
+                      </p>
+                    </div>
+                  </li>
+
+                  <li className="flex items-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="w-6 h-6 rounded-full bg-[#01163B]/10 text-[#01163B] border border-[#01163B]/20 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5"
+                    >
+                      2
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-zinc-900 leading-snug">
+                        Free discovery call
+                      </p>
+                      <p className="text-xs text-zinc-500 mt-0.5">
+                        Goals, scope and timeline
+                      </p>
+                    </div>
+                  </li>
+
+                  <li className="flex items-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="w-6 h-6 rounded-full bg-[#01163B]/10 text-[#01163B] border border-[#01163B]/20 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5"
+                    >
+                      3
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-zinc-900 leading-snug">
+                        Scoped proposal and estimate
+                      </p>
+                      <p className="text-xs text-zinc-500 mt-0.5">
+                        Clear plan and pricing
+                      </p>
+                    </div>
+                  </li>
+                </ol>
+
+                <div className="pt-3 border-t border-zinc-100 flex items-center gap-2 text-xs text-zinc-600">
+                  <Shield
+                    className="w-4 h-4 text-[#01163B] shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    Your information is confidential. NDA available on request.
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -161,21 +237,6 @@ export async function ContactSection({
               initialService={matchedServiceTitle}
               initialFormToken={initialFormToken}
             />
-
-            {hasWhatsAppNumber && (
-              <div className="mt-5 pt-5 border-t border-zinc-100 text-center text-xs text-zinc-500">
-                Prefer a quick chat?{' '}
-                <a
-                  href={whatsAppUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Chat with ${settings.companyName} on WhatsApp (opens in a new tab)`}
-                  className="font-semibold text-[#01163B] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01163B] rounded-xs"
-                >
-                  Message us on WhatsApp
-                </a>
-              </div>
-            )}
           </div>
         </div>
       </Container>
